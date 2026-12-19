@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · nsh-chaos</title>
+<meta name="description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, reports and CI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@300..900,0..1,0..1&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; padding-top: 24px; }
+  .toc { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; font-size: 0.92rem; padding-bottom: 20px; }
+  .toc p { font-weight: 650; margin: 18px 0 6px; color: var(--muted); font-size: 0.84rem; }
+  .toc p:first-child { margin-top: 0; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 4px 0 4px 12px; border-left: 2px solid var(--grid-strong); color: var(--ink-soft); text-decoration: none; }
+  .toc a:hover { color: var(--ink); border-left-color: var(--ink); }
+  .toc a.on { color: var(--pen); border-left-color: var(--pen); font-weight: 600; }
+
+  .doc { max-width: 820px; padding-bottom: 40px; }
+  .doc h1 { font-size: clamp(2.2rem, 4.4vw, 3.2rem); letter-spacing: -0.03em; font-weight: 800; }
+  .doc .lede { color: var(--ink-soft); font-size: 1.12rem; margin: 18px 0 0; max-width: var(--measure); }
+  .doc section { margin-top: 72px; }
+  .doc h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); padding-top: 4px; margin-bottom: 18px; }
+  .doc h3 { margin: 34px 0 10px; }
+  .doc p, .doc li { max-width: var(--measure); }
+  .doc p, .doc ul, .doc ol { color: var(--ink-soft); }
+  .doc ul, .doc ol { padding-left: 1.2em; margin: 0 0 1em; }
+  .doc li { margin: 4px 0; }
+  .doc pre { margin: 14px 0 20px; }
+  .doc strong { color: var(--ink); font-weight: 650; }
+
+  .table { overflow-x: auto; margin: 16px 0 24px; border-top: 2px solid var(--ink); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--grid-strong); }
+  th { font-weight: 650; color: var(--ink); white-space: nowrap; }
+  td { color: var(--ink-soft); }
+  td:first-child code, td:first-child { white-space: nowrap; }
+  td code { white-space: normal; }
+  .aside { border-left: 3px solid var(--marker); background: var(--sheet); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 18px 0 22px; color: var(--ink-soft); max-width: var(--measure); }
+  .aside p:last-child { margin: 0; }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .toc { position: static; max-height: none; border-bottom: 1.5px solid var(--grid-strong); }
+    .toc ul { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+    .toc a { border-left: 0; padding: 3px 0; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../" aria-label="nsh-chaos home">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#dde4da"/><path d="M3 16h6l3-10 3 16 3-6h7" fill="none" stroke="#172536" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="22" r="3.2" fill="none" stroke="#c2342b" stroke-width="2"/></svg>
+    nsh-chaos
+  </a>
+  <nav aria-label="Site">
+    <a href="./" aria-current="page">Docs</a>
+    <a href="../#found">Bugs it found</a>
+    <a href="https://github.com/JetSquirrel/nsh-chaos">GitHub</a>
+  </nav>
+</header>
+
+<div class="wrap layout">
+<nav class="toc" aria-label="On this page">
+  <p>Start</p>
+  <ul>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#first-run">Your first run</a></li>
+  </ul>
+  <p>Configure</p>
+  <ul>
+    <li><a href="#config">The configuration file</a></li>
+    <li><a href="#routes">Routes</a></li>
+    <li><a href="#probes">Probes</a></li>
+    <li><a href="#actions">Actions</a></li>
+    <li><a href="#presets">Presets</a></li>
+    <li><a href="#faults">Fixed faults</a></li>
+    <li><a href="#oracles">Oracles</a></li>
+    <li><a href="#script">Scripts and invariants</a></li>
+  </ul>
+  <p>Run</p>
+  <ul>
+    <li><a href="#cli">The command</a></li>
+    <li><a href="#reports">Reports and CI</a></li>
+    <li><a href="#library">In your own tests</a></li>
+  </ul>
+  <p>More</p>
+  <ul>
+    <li><a href="#websocket">WebSocket apps</a></li>
+    <li><a href="#telemetry">Telemetry</a></li>
+    <li><a href="#determinism">Determinism</a></li>
+  </ul>
+</nav>
+
+<main class="doc">
+  <h1>nsh-chaos docs</h1>
+  <p class="lede">nsh-chaos draws a scenario from a seed (network faults, lifecycle changes and user actions on virtual time), runs your app's real code through it headless under <code>nsh test</code>, and judges the run with checks every networked app should pass. A failing seed is run again, minimized and saved with a trace you can replay.</p>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p>The command is a Rust program. It carries the TypeScript library inside, so your app needs no new dependency.</p>
+<pre>cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</pre>
+    <p>It needs NSH 0.10 on your <code>PATH</code>, or pass <code>--nsh</code> (or set <code>NSH</code>) to point at it. From a checkout, <code>cargo install --path cli</code> does the same.</p>
+  </section>
+
+  <section id="first-run">
+    <h2>Your first run</h2>
+    <ol>
+      <li>In your app's folder, write a starter <code>nsh-chaos.toml</code>: <code>nsh-chaos init</code> (add <code>--entry</code> if your entry isn't <code>App.tsx</code>).</li>
+      <li>List the requests your app makes under <code>[routes]</code>, with healthy answers.</li>
+      <li>Give your loading, error and ready views a <code>testID</code> and name them under <code>[probes]</code>.</li>
+      <li>Add what a user does meanwhile under <code>[[actions]]</code>.</li>
+      <li>Run 100 seeds: <code>nsh-chaos run</code>. Replay a failure: <code>nsh-chaos replay .nsh-chaos/report/failures/seed-N.json</code>.</li>
+    </ol>
+<pre><span class="c"># nsh-chaos.toml</span>
+entry = <span class="s">"App.tsx"</span>
+seeds = 100
+
+[routes.<span class="s">"GET https://api.example.com/feed"</span>]
+body = [{ id = 1, title = <span class="s">"Hello"</span> }]
+
+[probes]
+loading = <span class="s">"id:loading"</span>
+error = <span class="s">"id:error"</span>
+ready = <span class="s">"id:feed"</span>
+
+[[actions]]
+press = <span class="s">"Refresh"</span></pre>
+    <p>The repository's <code>examples/</code> folder has a feed that fails (<code>retry-storm</code>), the same feed written to pass (<code>resilient</code>), a search race found with an invariant (<code>stale-search</code>), and a screen that must survive an optional service failing (<code>partial-degrade</code>).</p>
+  </section>
+
+  <section id="config">
+    <h2>The configuration file</h2>
+    <p><code>nsh-chaos.toml</code> sits next to the app. Its schema is <code>schema/nsh-chaos.schema.json</code> in the repository. Durations are milliseconds or strings such as <code>"15s"</code>, <code>"500ms"</code> or <code>"2m"</code>.</p>
+    <div class="table"><table>
+      <thead><tr><th>Key</th><th>Default</th><th>What it sets</th></tr></thead>
+      <tbody>
+        <tr><td><code>entry</code></td><td>required</td><td>The app's entry, relative to the file.</td></tr>
+        <tr><td><code>script</code></td><td>none</td><td>A module whose default export is merged over this file: route functions, invariants, custom actions. See <a href="#script">Scripts</a>.</td></tr>
+        <tr><td><code>seeds</code>, <code>seed</code></td><td>100, 1</td><td>How many scenarios, and the first seed.</td></tr>
+        <tr><td><code>jobs</code></td><td>cores, at most 8</td><td><code>nsh test</code> processes at once. Apps with native Rust modules always use one.</td></tr>
+        <tr><td><code>duration</code></td><td><code>"60s"</code></td><td>Virtual time per scenario.</td></tr>
+        <tr><td><code>recovery</code></td><td><code>"20s"</code></td><td>Calm time at the end of each scenario, with no faults.</td></tr>
+        <tr><td><code>tick</code></td><td><code>"50ms"</code></td><td>How far the clock moves between observations: the checks' time resolution.</td></tr>
+        <tr><td><code>presets</code></td><td>the core set</td><td>Which presets a scenario may draw from; <code>["*"]</code> for all that apply.</td></tr>
+        <tr><td><code>faults</code></td><td>none</td><td>Fault windows every scenario has. See <a href="#faults">Fixed faults</a>.</td></tr>
+        <tr><td><code>target</code></td><td><code>"*"</code></td><td>URL patterns preset faults apply to.</td></tr>
+        <tr><td><code>optionalTargets</code></td><td>none</td><td>URL patterns of services the main screen must survive without (recommendations, ads, telemetry).</td></tr>
+        <tr><td><code>routes</code></td><td>none</td><td>Healthy answers. See <a href="#routes">Routes</a>.</td></tr>
+        <tr><td><code>latency</code></td><td><code>[20, 150]</code></td><td>Latency of healthy answers that set no <code>delay</code>, in ms.</td></tr>
+        <tr><td><code>actions</code>, <code>actionRate</code></td><td>none, 0.3</td><td>What a user does, and how many actions a second on average. See <a href="#actions">Actions</a>.</td></tr>
+        <tr><td><code>probes</code></td><td>none</td><td>Selectors for the loading, error and ready views.</td></tr>
+        <tr><td><code>recoveryPresses</code></td><td>none</td><td>Selectors pressed once the faults stop, for apps that recover on a tap (Retry).</td></tr>
+        <tr><td><code>oracles</code></td><td>see <a href="#oracles">Oracles</a></td><td>Limits of the checks; <code>false</code> turns one off.</td></tr>
+        <tr><td><code>open</code></td><td>none</td><td>Other <code>nsh/test</code> open options: <code>storage</code>, <code>platform</code>, <code>width</code>, <code>height</code>, <code>locale</code>…</td></tr>
+        <tr><td><code>shrink</code></td><td><code>{ maxRuns = 64 }</code></td><td>How many runs minimizing may take; <code>false</code> skips it.</td></tr>
+        <tr><td><code>checkReproducible</code></td><td><code>true</code></td><td>Run a failing seed again to see whether it fails the same way.</td></tr>
+        <tr><td><code>traceAll</code></td><td><code>false</code></td><td>Write traces for passing seeds too.</td></tr>
+        <tr><td><code>handleDialogs</code></td><td>with <code>a11y-explore</code></td><td>Dismiss alert dialogs during runs.</td></tr>
+        <tr><td><code>screenshot</code></td><td>none</td><td>Save a screenshot at the first violation or at the end.</td></tr>
+        <tr><td><code>telemetry</code></td><td>none</td><td>The app's telemetry endpoint. See <a href="#telemetry">Telemetry</a>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="routes">
+    <h2>Routes</h2>
+    <p>A route answers requests that match <code>"&lt;METHOD&gt; &lt;URL&gt;"</code>. A bare URL means <code>GET</code>, and <code>*</code> matches any text. The first matching route, in file order, answers. A request no route matches fails and is counted as unrouted in the report.</p>
+<pre>[routes.<span class="s">"GET https://api.example.com/feed"</span>]
+body = [{ id = 1, title = <span class="s">"Hello"</span> }]
+
+[routes.<span class="s">"POST https://api.example.com/items"</span>]
+status = 201
+headers = { <span class="s">"content-type"</span> = <span class="s">"application/json"</span> }
+body = { id = 7 }
+delay = 300
+
+[routes.<span class="s">"GET https://cdn.example.com/*"</span>]
+status = 404</pre>
+    <p>An answer is an <code>nsh/test</code> stub response: <code>status</code>, <code>headers</code>, <code>body</code>, <code>delay</code> (ms), <code>error</code> (the request fails with this message), <code>parts</code> (a body sent in chunks) and <code>open</code> (the body never ends). To answer from the request itself (its query, its body), write a route function in a <a href="#script">script</a>.</p>
+  </section>
+
+  <section id="probes">
+    <h2>Probes</h2>
+    <p>Probes tell nsh-chaos what the screen shows. Each is an <code>nsh/test</code> selector: <code>id:&lt;testID&gt;</code>, <code>label:&lt;accessibilityLabel&gt;</code>, <code>text:&lt;text&gt;</code>, or a bare string (tried as a test ID, then a label, then a text).</p>
+    <div class="table"><table>
+      <thead><tr><th>Probe</th><th>Used by</th></tr></thead>
+      <tbody>
+        <tr><td><code>loading</code></td><td><code>loading-timeout</code>, <code>recovery</code>. Without it, <code>loading-timeout</code> still runs when a view reports <code>accessibilityState.busy</code>.</td></tr>
+        <tr><td><code>error</code></td><td><code>recovery</code>, <code>dependency-isolation</code>.</td></tr>
+        <tr><td><code>ready</code></td><td><code>recovery</code>: the app is back once this shows.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="aside"><p>A check that needs a probe you haven't set reports "not evaluated" in the summary. It never passes silently.</p></div>
+  </section>
+
+  <section id="actions">
+    <h2>Actions</h2>
+    <p>Actions are what a user does while faults happen. A scenario draws them at random times, about <code>actionRate</code> a second (0.3 by default). <code>weight</code> makes one more likely than the others.</p>
+<pre>[[actions]]
+press = <span class="s">"Refresh"</span>
+weight = 2
+
+[[actions]]
+type = <span class="s">"id:search"</span>
+text = [<span class="s">"ns"</span>, <span class="s">"nsh"</span>, <span class="s">"nsh chaos"</span>]
+
+[[actions]]
+scroll = <span class="s">"id:feed"</span>
+distance = 600</pre>
+    <div class="table"><table>
+      <thead><tr><th>Action</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>press</code></td><td>Presses the view a selector finds.</td></tr>
+        <tr><td><code>type</code> + <code>text</code></td><td>Clears an input and types a text, or one picked from a list.</td></tr>
+        <tr><td><code>scroll</code> + <code>distance</code></td><td>Scrolls a view.</td></tr>
+        <tr><td><code>back = true</code></td><td>Goes back, as the system back button does.</td></tr>
+        <tr><td><code>host</code> + <code>data</code></td><td>Sends a host event to the app.</td></tr>
+        <tr><td><code>lifecycle = "cycle"</code></td><td>Sends the app to the background and back.</td></tr>
+        <tr><td><code>explore = true</code></td><td>Picks a control from the accessibility tree and uses it.</td></tr>
+        <tr><td><code>viewport</code></td><td>Resizes the window to one of a list of sizes.</td></tr>
+        <tr><td><code>colorScheme = "toggle"</code></td><td>Switches between dark and light.</td></tr>
+        <tr><td><code>custom</code> + <code>run</code></td><td>Anything else, written in a <a href="#script">script</a>.</td></tr>
+      </tbody>
+    </table></div>
+    <p>An action whose target isn't on screen is skipped, and the trace says so. Requests made in the step a user action was taken in are marked as caused by it, and don't count as retries.</p>
+  </section>
+
+  <section id="presets">
+    <h2>Presets</h2>
+    <p>A scenario draws a random subset of the presets you allow (all except <code>route-churn</code> when there are no actions). Two in five fault windows start at 0 s, so faults also hit the requests an app makes as it opens. The last <code>recovery</code> of each scenario has no faults. <code>nsh-chaos presets</code> lists them.</p>
+    <div class="table"><table>
+      <thead><tr><th>Preset</th><th>Faults</th></tr></thead>
+      <tbody>
+        <tr><td><code>flaky-network</code></td><td>Connection resets on about 20% of requests and slow answers (0.3–3 s) on about 40%, for most of the run.</td></tr>
+        <tr><td><code>upstream-503-storm</code></td><td>503 on about 90% of requests for 10–30 s, then 429 with <code>Retry-After</code> for a while.</td></tr>
+        <tr><td><code>slow-loris</code></td><td>For 10–30 s, half the requests never answer and the others take 5–20 s.</td></tr>
+        <tr><td><code>outage</code></td><td>Offline for 5–20 s: the network state reports none and every request fails.</td></tr>
+        <tr><td><code>lifecycle</code></td><td>The app goes to the background and back, 1–3 times.</td></tr>
+        <tr><td><code>route-churn</code></td><td>The user acts four times as often as <code>actionRate</code>, while requests are in flight.</td></tr>
+        <tr><td><code>corrupt-data</code></td><td>200s with missing or null fields, empty bodies, truncated JSON, or GraphQL partial errors.</td></tr>
+        <tr><td><code>stream-stall</code></td><td>Bodies arrive in slow chunks, and half stall partway.</td></tr>
+        <tr><td><code>optional-outage</code></td><td><code>optionalTargets</code> fail, hang or send damaged data for the whole run. On by default when <code>optionalTargets</code> is set.</td></tr>
+        <tr><td><code>clock-skew</code></td><td>The wall clock jumps backward or forward.</td></tr>
+        <tr><td><code>sleep-wake</code></td><td>The device sleeps and wakes.</td></tr>
+        <tr><td><code>image-outage</code></td><td>Remote images fail to load.</td></tr>
+        <tr><td><code>env-churn</code></td><td>The window resizes and rotates; dark and light mode switch.</td></tr>
+        <tr><td><code>a11y-explore</code></td><td>Presses controls, types into and submits inputs, scrolls and goes back, found from the accessibility tree.</td></tr>
+        <tr><td><code>storage-corrupt</code></td><td>Damages <code>open.storage</code> entries before the app starts: broken JSON, empty, truncated, wrong type, null fields. Part of <code>["*"]</code> when <code>open.storage</code> is set.</td></tr>
+        <tr><td><code>ws-disconnect-storm</code></td><td>Drops WebSockets (1006) and refuses 70–90% of reconnects for 10–25 s. On with <code>wsRoutes</code>.</td></tr>
+        <tr><td><code>ws-frame-chaos</code></td><td>Frames arrive 0.1–1.5 s late, out of order, dropped (about 15%) or corrupted (about 10%). On with <code>wsRoutes</code>.</td></tr>
+        <tr><td><code>ws-blackhole</code></td><td>A socket goes silent for 15–30 s without closing, and pings go unanswered. On with <code>wsRoutes</code>.</td></tr>
+      </tbody>
+    </table></div>
+    <p>To run a few presets only, set <code>presets = ["outage", "slow-loris"]</code>, or pass <code>--preset outage,slow-loris</code> to <code>run</code>.</p>
+  </section>
+
+  <section id="faults">
+    <h2>Fixed faults</h2>
+    <p>A fault every scenario must have goes in <code>[[faults]]</code>: a window, the requests it matches, the share of them it hits, and the fault.</p>
+<pre>[[faults]]
+start = <span class="s">"5s"</span>
+end = <span class="s">"15s"</span>
+match = <span class="s">"POST https://api.example.com/*"</span>
+p = 0.5
+fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
+    <div class="table"><table>
+      <thead><tr><th>Kind</th><th>Fields</th><th>What the app sees</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td><code>status</code>, <code>retryAfter</code> (s), <code>delay</code></td><td>An answer with that status.</td></tr>
+        <tr><td><code>error</code></td><td><code>message</code>, <code>delay</code></td><td>The request fails, as a reset connection does.</td></tr>
+        <tr><td><code>latency</code></td><td><code>delay</code></td><td>The healthy answer, late.</td></tr>
+        <tr><td><code>hang</code></td><td></td><td>No answer, ever.</td></tr>
+        <tr><td><code>offline</code></td><td></td><td>The network state is none, and requests fail.</td></tr>
+        <tr><td><code>corrupt</code></td><td><code>mode</code>: <code>partial</code>, <code>empty</code>, <code>truncate</code>, <code>graphql-partial</code></td><td>A 200 with damaged data.</td></tr>
+        <tr><td><code>stream</code></td><td><code>chunks</code>, <code>chunkDelay</code>, <code>stall</code></td><td>The body in slow chunks, maybe never finished.</td></tr>
+        <tr><td><code>module</code></td><td><code>module</code>, <code>export</code>, <code>error</code>, <code>delay</code></td><td>A native module call fails.</td></tr>
+        <tr><td><code>storage</code></td><td><code>key</code>, <code>mode</code>, <code>value</code></td><td>A saved entry is damaged before the app starts.</td></tr>
+        <tr><td><code>ws</code></td><td><code>action</code>, <code>direction</code>, <code>code</code>, <code>delay</code>…</td><td>A WebSocket drops, refuses, delays, reorders, corrupts or goes silent.</td></tr>
+      </tbody>
+    </table></div>
+    <p><code>delay</code> fields are <code>[min, max]</code> in ms. Which request meets a fault is a hash of the seed, the fault window, the endpoint and the request's position on it, so removing an unrelated step while minimizing doesn't reshuffle the rest.</p>
+  </section>
+
+  <section id="oracles">
+    <h2>Oracles</h2>
+    <p>Oracles are the checks a run must pass. Each limit is set under <code>[oracles]</code>; <code>false</code> turns a check off. Times are virtual time.</p>
+    <div class="table"><table>
+      <thead><tr><th>Oracle</th><th>Setting (default)</th><th>Fails when</th></tr></thead>
+      <tbody>
+        <tr><td><code>endpoint-rate</code></td><td><code>maxEndpointRate</code> (10)</td><td>More requests than this to one endpoint (method and URL without its query) in any second.</td></tr>
+        <tr><td><code>total-rate</code></td><td><code>maxTotalRate</code> (30)</td><td>More requests than this in all, in any second.</td></tr>
+        <tr><td><code>retry-backoff</code></td><td><code>backoff</code>: <code>minStreak</code> 3, <code>minGap</code> 200 ms, <code>growth</code> 1.5, <code>cap</code> 5 s</td><td>While an endpoint keeps failing, the median wait before a retry is under <code>minGap</code>, or waits don't grow by <code>growth</code> over the first six retries. Waits of <code>cap</code> or more need not grow.</td></tr>
+        <tr><td><code>max-inflight</code></td><td><code>maxInflight</code> (8)</td><td>More requests than this waiting for an answer at once.</td></tr>
+        <tr><td><code>loading-timeout</code></td><td><code>maxLoading</code> (15 s)</td><td>The loading probe, or a busy view, shows this long without a break.</td></tr>
+        <tr><td><code>blank-screen</code></td><td><code>maxBlank</code> (5 s)</td><td>No text on screen this long. It sees text, not pixels: turn it off for apps that draw only on a canvas.</td></tr>
+        <tr><td><code>recovery</code></td><td><code>recoverWithin</code> (10 s)</td><td>The app isn't back (ready shows, or neither loading nor error) this long after the faults stop.</td></tr>
+        <tr><td><code>app-crash</code></td><td><code>appErrors</code> (true)</td><td>An uncaught exception.</td></tr>
+        <tr><td><code>unhandled-rejection</code></td><td><code>unhandledRejections</code> (true)</td><td>A promise rejection nobody handled. The command sees these; plain <code>nsh test</code> can't.</td></tr>
+        <tr><td><code>event-loop-stall</code></td><td></td><td>JavaScript blocks the event loop past NSH's 2 s budget.</td></tr>
+        <tr><td><code>render-storm</code></td><td><code>maxCommitRate</code> (120)</td><td>More commits than this in any second. The commits of a user action's own step don't count.</td></tr>
+        <tr><td><code>layout-thrash</code></td><td><code>maxLayoutRate</code> (2,000)</td><td>More repeated layouts than this in any second. A big screen mounting once doesn't count.</td></tr>
+        <tr><td><code>dependency-isolation</code></td><td><code>dependencyIsolation</code> (on with <code>optionalTargets</code>)</td><td>The error probe shows while only optional services are failing.</td></tr>
+        <tr><td><code>ws-reconnect-storm</code></td><td><code>maxWsConnectRate</code> (5)</td><td>More WebSocket connects than this to one URL in any second.</td></tr>
+        <tr><td><code>ws-reconnect-backoff</code></td><td><code>wsBackoff</code> (as <code>backoff</code>)</td><td>Reconnects that don't wait longer while handshakes fail.</td></tr>
+        <tr><td><code>telemetry-*</code></td><td><code>telemetry</code></td><td>See <a href="#telemetry">Telemetry</a>.</td></tr>
+        <tr><td><code>invariant:&lt;name&gt;</code></td><td><code>script</code></td><td>Your invariant returns a message.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Every time-based check allows one clock step (50 ms) of slack. See <a href="#determinism">Determinism</a> for why.</p>
+  </section>
+
+  <section id="script">
+    <h2>Scripts and invariants</h2>
+    <p>What TOML can't say goes in a module named by <code>script = "chaos.ts"</code>. Its default export is merged over the TOML: route functions that answer from the request, invariants, and custom actions.</p>
+<pre><span class="k">import type</span> { ChaosConfig } <span class="k">from</span> <span class="s">"nsh-chaos"</span>; <span class="c">// types only: erased when bundled</span>
+
+<span class="k">export default</span> {
+  routes: {
+    <span class="c">// A route function gets the request and returns an answer.</span>
+    <span class="s">"GET https://api.example.com/search?q=*"</span>: (req) => {
+      <span class="k">const</span> q = decodeURIComponent(req.url.split(<span class="s">"?q="</span>)[1] ?? <span class="s">""</span>);
+      <span class="k">return</span> { body: { items: [<span class="s">`${q}: first hit`</span>] } };
+    },
+  },
+  invariants: [{
+    name: <span class="s">"results-match-query"</span>,
+    <span class="c">// Called after every clock step. Return a message when something is wrong.</span>
+    check: ({ app, now, requests }) => {
+      <span class="k">if</span> (requests.some((r) => r.end === <span class="k">null</span> || r.end > now)) <span class="k">return</span>; <span class="c">// still loading</span>
+      <span class="k">const</span> typed = app.value(<span class="s">"id:search"</span>) ?? <span class="s">""</span>;
+      <span class="k">const</span> shown = app.texts().find((t) => t.startsWith(<span class="s">"Results for: "</span>))?.slice(13);
+      <span class="k">if</span> (typed && shown !== <span class="k">undefined</span> && shown !== typed) <span class="k">return</span> <span class="s">`box says "${typed}", results are for "${shown}"`</span>;
+    },
+  }],
+  actions: [{
+    custom: <span class="s">"open-a-table"</span>,
+    <span class="c">// rng is seeded: the same seed makes the same choices.</span>
+    run: <span class="k">async</span> (app, rng) => {
+      <span class="k">await</span> app.press(<span class="s">"id:table-picker"</span>);
+      <span class="k">await</span> app.press(<span class="s">`text:${rng.pick([</span><span class="s">"app_logs"</span>, <span class="s">"audit_logs"</span>])}`);
+    },
+  }],
+} <span class="k">satisfies</span> Partial&lt;ChaosConfig&gt;;</pre>
+    <p><code>requests</code> is the run's request log so far: each entry has its time <code>t</code>, <code>method</code>, <code>url</code>, <code>status</code>, <code>error</code>, the faults it met and <code>end</code> (when its answer arrives, or <code>null</code> while it hangs). <code>app</code> is the <code>nsh/test</code> app: <code>texts()</code>, <code>value()</code>, <code>shows()</code>, <code>accessibility()</code>, <code>storage()</code> and the rest.</p>
+    <div class="aside"><p>Wait until requests are answered before comparing, as above. While an answer is on its way, the screen is allowed to be behind.</p></div>
+  </section>
+
+  <section id="cli">
+    <h2>The command</h2>
+    <h3><code>nsh-chaos run [DIR]</code></h3>
+    <p>Runs seeded scenarios against the app in <code>DIR</code> (default: the current folder) and reports the violations.</p>
+    <div class="table"><table>
+      <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>-n, --seeds N</code></td><td>How many seeds (config <code>seeds</code>, else 100).</td></tr>
+        <tr><td><code>--seed N</code></td><td>The first seed (config <code>seed</code>, else 1).</td></tr>
+        <tr><td><code>--preset a,b</code></td><td>Only these presets.</td></tr>
+        <tr><td><code>-j, --jobs N</code></td><td><code>nsh test</code> processes at once, each with a share of the seeds.</td></tr>
+        <tr><td><code>--config FILE</code></td><td>Another configuration file.</td></tr>
+        <tr><td><code>--out DIR</code></td><td>Where the report goes (default <code>.nsh-chaos/report</code>).</td></tr>
+        <tr><td><code>--junit FILE</code>, <code>--sarif FILE</code></td><td>Also write JUnit XML, or SARIF 2.1.0 for GitHub code scanning.</td></tr>
+        <tr><td><code>--guided</code></td><td>Coverage-guided: mutate scenarios that reach new screen transitions or request outcomes. One job by default, since with <code>-j N</code> the scenarios depend on N.</td></tr>
+        <tr><td><code>--mutate-ratio R</code></td><td>Share of guided runs that mutate a kept scenario (0.7).</td></tr>
+        <tr><td><code>--no-shrink</code></td><td>Don't minimize failures.</td></tr>
+        <tr><td><code>--save-baseline FILE</code>, <code>--baseline FILE</code></td><td>Save this run's metrics, or compare with saved ones and warn when one gets worse.</td></tr>
+        <tr><td><code>--baseline-tolerance X</code></td><td>How much worse a metric may get before a warning (1.5: 50% worse).</td></tr>
+        <tr><td><code>--fail-on-regression</code></td><td>Fail the run when the baseline comparison warns.</td></tr>
+        <tr><td><code>--nsh PATH</code></td><td>The <code>nsh</code> to use.</td></tr>
+        <tr><td><code>-v, --verbose</code>, <code>--keep</code></td><td>Show <code>nsh test</code>'s output; keep the generated runner files.</td></tr>
+      </tbody>
+    </table></div>
+    <h3><code>nsh-chaos replay FILE</code></h3>
+    <p>Runs the scenario in a failure file again (its minimized form) and prints its timeline. It exits 1 when it fails again.</p>
+    <div class="table"><table>
+      <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>--full</code></td><td>Replay the scenario as the seed drew it.</td></tr>
+        <tr><td><code>--target T</code></td><td>Replay on a real NSH host: <code>windows</code>, <code>macos</code>, <code>linux</code>, <code>web</code>, <code>ios</code>, <code>android</code>, <code>tui</code>.</td></tr>
+        <tr><td><code>--screenshot FILE</code></td><td>With <code>--target</code>, save a screenshot at the first violation or at the end.</td></tr>
+        <tr><td><code>--limit N</code></td><td>The most timeline lines to print (200).</td></tr>
+        <tr><td><code>--config FILE</code></td><td>A configuration other than the one saved in the failure file.</td></tr>
+      </tbody>
+    </table></div>
+    <h3><code>nsh-chaos init [DIR]</code> and <code>nsh-chaos presets</code></h3>
+    <p><code>init</code> writes a starter <code>nsh-chaos.toml</code> (<code>--entry</code> to name the entry). <code>presets</code> lists the presets.</p>
+  </section>
+
+  <section id="reports">
+    <h2>Reports and CI</h2>
+    <p><code>run</code> writes to <code>.nsh-chaos/report/</code>, or to <code>--out</code>:</p>
+    <ul>
+      <li><code>report.json</code>: totals, a resiliency score overall and per preset, a four-part scorecard (resilience, recovery, detection, isolation), coverage, violations by oracle, p50, p95 and max of each metric over the seeds, and every seed's metrics.</li>
+      <li><code>failures/seed-N.json</code>: the scenario as drawn, its minimized form and the violations. This is what <code>replay</code> reads.</li>
+      <li><code>traces/seed-N.jsonl</code> and <code>.min.jsonl</code>: every event of the run, one JSON object a line (schema: <code>schema/trace.schema.json</code>).</li>
+    </ul>
+    <p>Exit codes: <strong>0</strong> all passed, <strong>1</strong> a violation (or a regression with <code>--fail-on-regression</code>), <strong>2</strong> a configuration or run error.</p>
+<pre><span class="c"># A GitHub Actions step</span>
+- run: nsh-chaos run -n 200 --junit chaos.xml --sarif chaos.sarif --baseline chaos-baseline.json</pre>
+    <p>Minimizing a failure runs it again 10–40 times, up to <code>shrink.maxRuns</code>. Pass <code>--no-shrink</code> for a quick look at many seeds, then replay or rerun the seeds that failed.</p>
+  </section>
+
+  <section id="library">
+    <h2>In your own tests</h2>
+    <p>The library runs under plain <code>nsh test</code>, one test per seed. Add it to the app, then call <code>chaos()</code> in a test file.</p>
+<pre>nsh add github:JetSquirrel/nsh-chaos     <span class="c"># or --path ../nsh-chaos</span></pre>
+<pre><span class="c">// App.chaos.test.tsx</span>
+<span class="k">import</span> { chaos } <span class="k">from</span> <span class="s">"nsh-chaos"</span>;
+
+chaos({
+  entry: <span class="s">"./App.tsx"</span>,
+  routes: { <span class="s">"GET https://api.example.com/feed"</span>: { body: [] } },
+  probes: { loading: <span class="s">"id:loading"</span>, ready: <span class="s">"id:feed"</span> },
+}, { seeds: 30 });</pre>
+    <p>The second argument takes <code>seeds</code> (a count, or a list), <code>seed</code>, <code>scenarios</code> (replay these exactly, such as a minimized one from a report), <code>guided</code> and <code>timeout</code>. For your own driver, <code>generateScenario</code>, <code>runScenario</code>, <code>resolveConfig</code> and <code>runGuided</code> are exported too.</p>
+  </section>
+
+  <section id="websocket">
+    <h2>WebSocket apps</h2>
+    <p><code>nsh/test</code> stubs <code>fetch</code>, not WebSockets, so nsh-chaos brings its own layer in <code>"nsh-chaos/ws"</code>:</p>
+    <ul>
+      <li><code>createChaosWebSocket(url)</code>: the standard <code>WebSocket</code> API.</li>
+      <li><code>connectChaosWebSocket(url)</code>: NSH's <code>websocket.connect</code> API.</li>
+      <li><code>wrapWebSocket</code>: wraps any callback-based socket factory with the same seeded faults, inside your existing tests.</li>
+    </ul>
+    <p>Describe the healthy server in <code>wsRoutes</code>, in a script: per URL pattern, <code>onOpen</code>, <code>onMessage</code> and <code>onClose</code> handlers that get a context with <code>send()</code>. With <code>wsRoutes</code> set, the three <code>ws-</code> presets and the <code>ws-reconnect-*</code> checks turn on.</p>
+  </section>
+
+  <section id="telemetry">
+    <h2>Telemetry</h2>
+    <p>Name the endpoint your app exports telemetry to (for example an OTLP <code>/v1/traces</code> URL, as nsh-otel uses) and nsh-chaos checks that failures show up in it.</p>
+<pre>[telemetry]
+endpoint = <span class="s">"POST https://otel.example.com/v1/traces"</span>
+expectWithin = <span class="s">"5s"</span>     <span class="c"># a core failure must be reported this soon</span>
+maxRate = 5              <span class="c"># exports a second</span>
+minErrorContextSpans = 2 <span class="c"># spans sent with an error, for context</span>
+maxSpanDuration = <span class="s">"30s"</span></pre>
+    <div class="table"><table>
+      <thead><tr><th>Oracle</th><th>Fails when</th></tr></thead>
+      <tbody>
+        <tr><td><code>telemetry-blindspot</code></td><td>A core request fails and no error span or event is exported within <code>expectWithin</code>.</td></tr>
+        <tr><td><code>telemetry-storm</code></td><td>Exports go faster than <code>maxRate</code> a second.</td></tr>
+        <tr><td><code>telemetry-trace-gap</code></td><td>A failed request carried a W3C <code>traceparent</code>, but no exported span has its trace ID (<code>verifyTracePropagation</code>).</td></tr>
+        <tr><td><code>telemetry-error-context</code></td><td>An error is exported with fewer than <code>minErrorContextSpans</code> spans around it.</td></tr>
+        <tr><td><code>telemetry-span-latency</code></td><td>A span lasts longer than <code>maxSpanDuration</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="determinism">
+    <h2>Determinism</h2>
+    <p><strong>Controlled:</strong> the clock (manual; <code>Date.now()</code> starts at 2026-01-01 on every run), every request's answer and latency, which request meets which fault, and every user step.</p>
+    <p><strong>Not controlled, and reported rather than hidden:</strong></p>
+    <ul>
+      <li><strong>The app's own randomness.</strong> <code>Math.random()</code> and <code>crypto</code> in the app are real. When a failing seed behaves differently on its second run, the report says it isn't reproducible. Draw retry jitter from a source you can seed to make those replay exactly.</li>
+      <li><strong>One clock step in recorded request times, under load.</strong> NSH hands requests to the test asynchronously, so a request made at the very end of a step is sometimes recorded in the next. The app's behavior is the same on every run, so the reproducibility check compares behavior, and every check allows one step of slack.</li>
+      <li><strong>Simulation isn't a device.</strong> Headless NSH runs the real engine, layout and JavaScript, but not a device's network stack, renderer or memory pressure.</li>
+    </ul>
+    <p>The repository's <a href="https://github.com/JetSquirrel/nsh-chaos/blob/main/docs/DESIGN.md">design notes</a> cover the architecture, the measurements behind these points, and the small NSH changes that would remove the last two.</p>
+  </section>
+</main>
+</div>
+
+<footer class="wrap footer">
+  <span>nsh-chaos is open source under Apache-2.0.</span>
+  <a href="https://github.com/JetSquirrel/nsh-chaos">Source on GitHub</a>
+  <a href="../">Home</a>
+  <a href="https://nsh.dev">Native Shell</a>
+</footer>
+
+<script>
+// Marks the section in view in the table of contents.
+const links = new Map([...document.querySelectorAll(".toc a")].map((a) => [a.getAttribute("href").slice(1), a]));
+const seen = new Set();
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id);
+  const first = [...links.keys()].find((id) => seen.has(id));
+  links.forEach((a, id) => a.classList.toggle("on", id === first));
+}, { rootMargin: "-10% 0px -70% 0px" });
+document.querySelectorAll(".doc section[id]").forEach((s) => io.observe(s));
+</script>
+</body>
+</html>
