@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bugs nsh-chaos found</title>
-<meta name="description" content="Bugs nsh-chaos found in open-source Native Shell apps, each with the pull request that fixed it.">
+<meta name="description" content="Pull requests with bugs nsh-chaos found in open-source Native Shell projects, and what each one fixed.">
 <meta property="og:title" content="Bugs nsh-chaos found">
 <meta property="og:description" content="Bugs found by deterministic simulation testing in open-source Native Shell apps, each with its fix.">
 <meta property="og:type" content="website">
@@ -52,18 +52,27 @@
   .items { list-style: none; margin: 0; padding: 0; }
   .item { border-top: 1px solid var(--grid-strong); }
   .item:last-child { border-bottom: 1px solid var(--grid-strong); }
-  .item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; gap: 4px 20px; padding: 13px 6px; align-items: baseline; }
+  .item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto auto; gap: 4px 20px; padding: 13px 6px; align-items: baseline; }
   .item summary::-webkit-details-marker { display: none; }
   .item summary:hover { background: var(--sheet); }
   .item .proj { font-weight: 650; overflow-wrap: anywhere; }
   .item .title { color: var(--ink); }
   .item .title::before { content: "+"; display: inline-block; width: 1.1em; color: var(--muted); font-weight: 600; }
-  .item[open] .title::before { content: "−"; }
+  .item details[open] .title::before { content: "−"; }
+  .nfix { font-size: 0.85rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .status { font-size: 0.82rem; font-weight: 600; white-space: nowrap; color: var(--muted); }
   .status.open { color: var(--ink); background: var(--marker-soft); padding: 1px 6px; border-radius: 3px; }
   .body { padding: 2px 6px 20px calc(9.5em + 20px + 1.1em + 6px); max-width: calc(9.5em + 20px + 74ch); }
   .body p { color: var(--ink-soft); margin: 0 0 10px; }
   .body .numbers { color: var(--ink); font-weight: 550; }
+  .fixes { list-style: none; margin: 0 0 14px; padding: 0; }
+  .fix { padding: 12px 0 12px 16px; border-left: 3px solid var(--grid-strong); margin-bottom: 10px; }
+  .fix.hit { border-left-color: var(--red); }
+  .fix.miss { opacity: 0.55; }
+  .fix .k { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .fix h3 { font-size: 1rem; font-weight: 650; margin: 0 0 6px; line-height: 1.35; }
+  .fix p { margin: 0 0 8px; }
+  .pr-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; font-size: 0.92rem; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 0.9rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); }
   .tag { font: inherit; font-family: var(--font); font-variation-settings: "MONO" 1; font-size: 0.82rem; background: var(--paper-deep); color: var(--ink); border: 1px solid transparent; border-radius: 3px; padding: 1px 6px; cursor: pointer; }
@@ -76,7 +85,7 @@
   @media (max-width: 720px) {
     .bar { grid-template-columns: minmax(0, 1fr) 2.5em; }
     .bar .track { grid-column: 1 / -1; grid-row: 2; }
-    .item summary { grid-template-columns: minmax(0, 1fr) auto; }
+    .item summary { grid-template-columns: minmax(0, 1fr) auto auto; }
     .item .title { grid-column: 1 / -1; grid-row: 2; }
     .body { padding-left: 6px; }
     .filters { position: static; }
@@ -99,13 +108,13 @@
 
 <main class="wrap page">
   <h1>Bugs nsh-chaos found</h1>
-  <p class="lede" id="summary">Bugs found by running nsh-chaos on open-source Native Shell apps. Each links to the pull request that fixes it.</p>
+  <p class="lede" id="summary">Pull requests with bugs found by running nsh-chaos on open-source Native Shell projects, and what each one fixed.</p>
   <noscript><p class="lede">The list needs JavaScript. The same data is in <a href="findings.json">findings.json</a>.</p></noscript>
 
   <section class="kinds" aria-labelledby="kinds-title" hidden>
-    <h2 id="kinds-title">What went wrong</h2>
+    <h2 id="kinds-title">What the bugs were</h2>
     <ul class="bars" id="bars"></ul>
-    <p class="hint">Pick one to list only those.</p>
+    <p class="hint">Pick one to list only the pull requests that fix one.</p>
   </section>
 
   <div class="filters" role="search" hidden>
@@ -119,7 +128,7 @@
       <span id="status-label">Status</span>
       <div class="seg" id="status">
         <button type="button" data-status="" aria-pressed="true">All</button>
-        <button type="button" data-status="fixed" aria-pressed="false">Fixed</button>
+        <button type="button" data-status="merged" aria-pressed="false">Merged</button>
         <button type="button" data-status="open" aria-pressed="false">In review</button>
       </div>
     </div>
@@ -131,7 +140,7 @@
 
   <section class="add" aria-labelledby="add-title">
     <h2 id="add-title">Found one with nsh-chaos?</h2>
-    <p>Add it to <a href="https://github.com/JetSquirrel/nsh-chaos-site/blob/main/found/findings.json">findings.json</a> in a pull request: the project, what went wrong, the checks and presets that caught it, and a link to the fix.</p>
+    <p>Add it to <a href="https://github.com/JetSquirrel/nsh-chaos-site/blob/main/found/findings.json">findings.json</a> in a pull request: the pull request with the fix, and for each bug it fixes, what went wrong, the cause and fix, and the checks and presets that caught it.</p>
   </section>
 </main>
 
@@ -160,63 +169,75 @@ function writeURL() {
   history.replaceState(null, "", (qs ? "?" + qs : location.pathname) + location.hash);
 }
 
+const hits = (pr, kind) => pr.fixes.some((x) => x.kind === kind);
+
 /** Every filter but the one named, so the bars count what the other filters leave. */
-function matches(f, skip) {
-  if (skip !== "kind" && state.kind && f.kind !== state.kind) return false;
-  if (state.project && f.project !== state.project) return false;
-  if (state.status && f.status !== state.status) return false;
+function matches(pr, skip) {
+  if (skip !== "kind" && state.kind && !hits(pr, state.kind)) return false;
+  if (state.project && pr.project !== state.project) return false;
+  if (state.status && pr.status !== state.status) return false;
   if (state.q) {
-    const hay = [f.project, f.repo, f.title, f.detail, f.numbers ?? "", KINDS[f.kind], ...f.found].join(" ").toLowerCase();
+    const hay = [pr.project, pr.repo, "#" + pr.pr, pr.title, pr.numbers ?? "",
+      ...pr.fixes.flatMap((x) => [x.title, x.detail, x.numbers ?? "", KINDS[x.kind], ...x.found])].join(" ").toLowerCase();
     if (!state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
   }
   return true;
 }
 
+/** Bars count bugs (fixes), not pull requests. */
 function renderBars() {
-  const pool = DATA.filter((f) => matches(f, "kind"));
-  const counts = Object.keys(KINDS).map((k) => [k, pool.filter((f) => f.kind === k).length]).sort((a, b) => b[1] - a[1]);
+  const fixes = DATA.filter((pr) => matches(pr, "kind")).flatMap((pr) => pr.fixes);
+  const counts = Object.keys(KINDS).map((k) => [k, fixes.filter((x) => x.kind === k).length]).sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, ...counts.map((c) => c[1]));
   $("bars").innerHTML = counts.map(([k, n]) => `<li><button type="button" class="bar" data-kind="${k}" aria-pressed="${state.kind === k}">
     <span>${esc(KINDS[k])}</span><span class="track" aria-hidden="true"><span class="fill" style="width:${n ? (n / max) * 100 : 0}%"></span></span><span class="n">${n}</span></button></li>`).join("");
 }
 
-function item(f) {
-  const pr = `https://github.com/${f.repo}/pull/${f.pr}`;
-  return `<li class="item"><details id="${esc(f.id)}">
-    <summary><span class="proj">${esc(f.project)}</span><span class="title">${esc(f.title)}</span><span class="status ${f.status}">${f.status === "open" ? "In review" : "Fixed"}</span></summary>
+function fix(x) {
+  const cls = state.kind ? (x.kind === state.kind ? "hit" : "miss") : "";
+  return `<li class="fix ${cls}"><span class="k">${esc(KINDS[x.kind])}</span><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p>
+    ${x.numbers ? `<p class="numbers">${esc(x.numbers)}</p>` : ""}
+    <span class="tags">Found with ${x.found.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</span></li>`;
+}
+
+function item(pr) {
+  const url = `https://github.com/${pr.repo}/pull/${pr.pr}`;
+  const n = pr.fixes.length;
+  return `<li class="item"><details id="${esc(pr.id)}">
+    <summary><span class="proj">${esc(pr.project)}</span><span class="title">${esc(pr.title)}</span><span class="nfix">${n} ${n === 1 ? "bug" : "bugs"}</span><span class="status ${pr.status}">${pr.status === "open" ? "In review" : "Merged"}</span></summary>
     <div class="body">
-      <p>${esc(f.detail)}</p>
-      ${f.numbers ? `<p class="numbers">${esc(f.numbers)}</p>` : ""}
-      <div class="meta">
-        <span class="tags">Found with ${f.found.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</span>
-        <a href="${pr}">${esc(f.repo)} pull request #${f.pr}</a>
-        <a href="#${esc(f.id)}" class="permalink" aria-label="Link to this bug">Link</a>
-      </div>
+      <ul class="fixes">${pr.fixes.map(fix).join("")}</ul>
+      ${pr.numbers ? `<p class="numbers">${esc(pr.numbers)}</p>` : ""}
+      <div class="pr-foot"><a href="${url}">${esc(pr.repo)} pull request #${pr.pr}</a><a href="#${esc(pr.id)}" >Link to this</a></div>
     </div>
   </details></li>`;
 }
 
 function renderList() {
-  const list = DATA.filter((f) => matches(f));
+  const list = DATA.filter((pr) => matches(pr));
   const shown = list.slice(0, state.shown);
-  $("count").textContent = list.length === DATA.length ? `${DATA.length} bugs` : `${list.length} of ${DATA.length} bugs`;
+  const unit = (n) => `${n} pull request${n === 1 ? "" : "s"}`;
+  $("count").textContent = list.length === DATA.length ? unit(DATA.length) : `${list.length} of ${unit(DATA.length)}`;
   $("clear").hidden = !(state.q || state.project || state.kind || state.status);
   if (!list.length) {
-    $("list").innerHTML = `<div class="empty"><p>No bugs match these filters.</p><button type="button" class="button" data-clear>Clear filters</button></div>`;
+    $("list").innerHTML = `<div class="empty"><p>No pull requests match these filters.</p><button type="button" class="button" data-clear>Clear filters</button></div>`;
     return;
   }
   // Newest first, under a heading per month.
   const months = new Map();
-  for (const f of shown) {
-    const m = new Date(f.date + "T00:00:00Z").toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
+  for (const pr of shown) {
+    const m = new Date(pr.date + "T00:00:00Z").toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
     if (!months.has(m)) months.set(m, []);
-    months.get(m).push(f);
+    months.get(m).push(pr);
   }
+  const open = new Set([...document.querySelectorAll("#list details[open]")].map((d) => d.id));
   let html = "";
-  for (const [m, fs] of months) html += `<h2 class="month">${m}</h2><ul class="items">${fs.map(item).join("")}</ul>`;
+  for (const [m, prs] of months) html += `<h2 class="month">${m}</h2><ul class="items">${prs.map(item).join("")}</ul>`;
   const left = list.length - shown.length;
   if (left > 0) html += `<p class="more"><button type="button" class="button" data-more>Show ${Math.min(PAGE, left)} more of ${left}</button></p>`;
   $("list").innerHTML = html;
+  // Entries open before a filter changed stay open.
+  open.forEach((id) => { const d = document.getElementById(id); if (d) d.open = true; });
 }
 
 function render() {
@@ -236,17 +257,18 @@ function openHash() {
 
 fetch("findings.json").then((r) => r.json()).then((json) => {
   KINDS = json.kinds;
-  DATA = json.findings.slice().sort((a, b) => b.date.localeCompare(a.date) || a.project.localeCompare(b.project));
-  const projects = [...new Set(DATA.map((f) => f.project))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
-  const fixed = DATA.filter((f) => f.status === "fixed").length;
-  $("summary").innerHTML = `<strong>${DATA.length}</strong> bugs in <strong>${projects.length}</strong> open-source Native Shell projects, <strong>${fixed}</strong> of them fixed upstream. Each links to the pull request with the fix.`;
+  DATA = json.prs.slice().sort((a, b) => b.date.localeCompare(a.date) || a.project.localeCompare(b.project) || b.pr - a.pr);
+  const projects = [...new Set(DATA.map((pr) => pr.project))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+  const merged = DATA.filter((pr) => pr.status === "merged").length;
+  const bugs = DATA.reduce((n, pr) => n + pr.fixes.length, 0);
+  $("summary").innerHTML = `<strong>${DATA.length}</strong> pull requests to <strong>${projects.length}</strong> open-source Native Shell projects, fixing <strong>${bugs}</strong> bugs nsh-chaos found. <strong>${merged}</strong> are merged. Open one to see what it fixed.`;
   $("project").insertAdjacentHTML("beforeend", projects.map((p) => `<option>${esc(p)}</option>`).join(""));
   document.querySelector(".kinds").hidden = false;
   document.querySelector(".filters").hidden = false;
   readURL();
   // A bug linked by its id is shown whatever the filters in the link say.
   if (location.hash) {
-    const target = DATA.findIndex((f) => "#" + f.id === decodeURIComponent(location.hash));
+    const target = DATA.findIndex((pr) => "#" + pr.id === decodeURIComponent(location.hash));
     if (target >= 0) state.shown = Math.max(PAGE, target + 1);
   }
   render();

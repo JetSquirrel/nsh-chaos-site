@@ -571,14 +571,14 @@ new IntersectionObserver((entries, obs) => {
   if (entries.some((e) => e.isIntersecting)) { obs.disconnect(); play(); }
 }, { threshold: 0.35 }).observe(svg);
 
-// The latest bugs found, from the same data as found/.
-fetch("found/findings.json").then((r) => r.json()).then(({ findings }) => {
-  const list = findings.slice().sort((a, b) => b.date.localeCompare(a.date));
-  const projects = new Set(list.map((f) => f.project)).size;
-  const date = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-  document.getElementById("found-latest").innerHTML = list.slice(0, 4).map((f) =>
-    `<li><a href="found/#${f.id}"><span class="p">${esc(f.project)}</span><span class="t">${esc(f.title)}</span><span class="d">${date(f.date)}</span></a></li>`).join("");
-  document.getElementById("found-link").textContent = `See all ${list.length} bugs in ${projects} projects`;
+// The latest pull requests from bugs found, from the same data as found/.
+fetch("found/findings.json").then((r) => r.json()).then(({ prs }) => {
+  const list = prs.slice().sort((a, b) => b.date.localeCompare(a.date) || a.project.localeCompare(b.project) || b.pr - a.pr);
+  const bugs = list.reduce((n, pr) => n + pr.fixes.length, 0);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  document.getElementById("found-latest").innerHTML = list.slice(0, 4).map((pr) =>
+    `<li><a href="found/#${pr.id}"><span class="p">${esc(pr.project)}</span><span class="t">${esc(pr.title)}</span><span class="d">${plural(pr.fixes.length, "bug")}</span></a></li>`).join("");
+  document.getElementById("found-link").textContent = `See all ${plural(list.length, "pull request")}, fixing ${plural(bugs, "bug")}`;
 }).catch(() => {});
 
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
