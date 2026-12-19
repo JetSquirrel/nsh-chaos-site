@@ -95,14 +95,17 @@
   .preset code { background: linear-gradient(transparent 18%, var(--marker-soft) 18%, var(--marker-soft) 88%, transparent 88%); padding: 0 4px; margin-left: -4px; font-weight: 600; white-space: normal; }
   .preset p { margin: 4px 0 0; font-size: 0.93rem; color: var(--ink-soft); }
 
-  /* Found in real apps */
-  .found { list-style: none; padding: 0; margin: 40px 0 0; }
-  .found li { display: grid; grid-template-columns: 11em minmax(0, 1fr) auto; gap: 8px 28px; padding: 22px 0; border-top: 1.5px solid var(--ink); align-items: baseline; }
+  /* Found in real apps: the latest few, from found/findings.json */
+  .found { list-style: none; padding: 0; margin: 36px 0 0; }
+  .found li { border-top: 1.5px solid var(--ink); }
   .found li:last-child { border-bottom: 1.5px solid var(--ink); }
-  .found h3 { font-size: 1.1rem; }
-  .found p { margin: 0; color: var(--ink-soft); max-width: 70ch; }
-  .found .by { color: var(--muted); font-size: 0.88rem; display: block; margin-top: 6px; }
-  .found a.fix { white-space: nowrap; font-size: 0.95rem; }
+  .found a { display: grid; grid-template-columns: 10em minmax(0, 1fr) auto; gap: 4px 28px; padding: 18px 4px; color: var(--ink); text-decoration: none; align-items: baseline; }
+  .found a:hover { background: var(--sheet); }
+  .found a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+  .found .p { font-weight: 700; }
+  .found .t { font-size: 1.05rem; }
+  .found .d { color: var(--muted); font-size: 0.88rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .found-all { margin-top: 26px; }
 
   /* Steps to start */
   .start { list-style: none; padding: 0; margin: 40px 0 0; counter-reset: s; max-width: 820px; }
@@ -127,7 +130,8 @@
     .track { grid-template-columns: minmax(0, 1fr); }
     .track li::before { display: none; }
     .track li { padding: 0 0 0 34px; }
-    .found li { grid-template-columns: minmax(0, 1fr); }
+    .found a { grid-template-columns: minmax(0, 1fr) auto; }
+    .found .t { grid-column: 1 / -1; grid-row: 2; }
     .seams li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .top nav { gap: 14px; }
   }
@@ -141,7 +145,7 @@
   </a>
   <nav aria-label="Site">
     <a href="docs/">Docs</a>
-    <a href="#found">Bugs it found</a>
+    <a href="found/">Bugs it found</a>
     <a href="https://github.com/JetSquirrel/nsh-chaos">GitHub</a>
   </nav>
 </header>
@@ -328,54 +332,9 @@ press = <span class="s">"Refresh"</span></pre>
 <section class="block" id="found" aria-labelledby="found-title">
   <div class="wrap">
     <h2 id="found-title">Bugs it found in real apps</h2>
-    <p class="intro prose">Found by running nsh-chaos on open-source NSH apps, and sent to each project as a pull request with the fix. Most needed no outage at all: slow answers, a quick second action, a device waking up or one damaged answer were enough.</p>
-    <ul class="found">
-      <li>
-        <h3>noop</h3>
-        <p>Typing a slash command before settings had loaded sent a new settings request on every keystroke, up to 7 at once. A status answer missing a field threw, and a damaged settings answer became an unhandled rejection.<span class="by">Found by <code>max-inflight</code> on a slow network, and by <code>corrupt-data</code>. Seeds passing went from 10 of 16 to 16 of 16.</span></p>
-        <a class="fix" href="https://github.com/huacnlee/noop/pull/649">Fixed in pull request #649</a>
-      </li>
-      <li>
-        <h3>Mewla</h3>
-        <p>Coming back from sleep, two handlers refreshed pending enrollments in the same tick and sent the same request twice. An update answer without a version threw.<span class="by">Found with <code>sleep-wake</code> and <code>lifecycle</code>, and by <code>corrupt-data</code>.</span></p>
-        <a class="fix" href="https://github.com/daoleno/mewla/pull/134">Fixed in pull request #134</a>
-      </li>
-      <li>
-        <h3>nsh-o11y</h3>
-        <p>The log view threw when its data got shorter than what it showed. In GrepDash, any search that found fewer lines crashed the Logs page.<span class="by">Found by <code>app-crash</code> while switching tables on a slow database.</span></p>
-        <a class="fix" href="https://github.com/JetSquirrel/nsh-o11y/pull/22">Fixed in pull request #22</a>
-      </li>
-      <li>
-        <h3>nsh-o11y example</h3>
-        <p>After hours of sleep, the live dashboard caught up one sample per 100 ms in a single call: 288,000 samples after 8 hours. NSH stopped it at its 2 s limit, again on every tick.<span class="by">Found by <code>event-loop-stall</code> with <code>sleep-wake</code> and <code>clock-skew</code>: 13 of 72 seeds stalled.</span></p>
-        <a class="fix" href="https://github.com/JetSquirrel/nsh-o11y/pull/21">Fixed in pull request #21</a>
-      </li>
-      <li>
-        <h3>GrepDash</h3>
-        <p>On a slow database, an older answer replaced a newer one: another table's log lines, another trace, a pipeline's YAML over the one being edited. The live tail added the same lines twice.<span class="by">Found by invariants that compare what is picked with what is shown.</span></p>
-        <a class="fix" href="https://github.com/JetSquirrel/GrepDash/pull/26">Fixed in pull request #26</a>
-      </li>
-      <li>
-        <h3>Petal</h3>
-        <p>Switching databases within 300 ms saved one database's graph styles under the other's, for good. One damaged settings entry hid every saved connection.<span class="by">Found by an invariant on saved styles, and by <code>storage-corrupt</code>.</span></p>
-        <a class="fix" href="https://github.com/JetSquirrel/petal/pull/21">Fixed in pull request #21</a>
-      </li>
-      <li>
-        <h3>Nex</h3>
-        <p>A saved setting of the wrong type was used as it was, instead of falling back to its default.<span class="by">Found by <code>storage-corrupt</code>.</span></p>
-        <a class="fix" href="https://github.com/huacnlee/nex/pull/79">Fixed in pull request #79</a>
-      </li>
-      <li>
-        <h3>Mahjong</h3>
-        <p>Building the sound effects at startup took about 4.8 million function calls on the JavaScript thread, and went past NSH's 2 s limit when the machine was busy.<span class="by">Found by <code>event-loop-stall</code>: no seed of 30 passed before the fix, all 30 after.</span></p>
-        <a class="fix" href="https://github.com/huacnlee/mahjong/pull/3">Pull request #3, in review</a>
-      </li>
-      <li>
-        <h3>nsmetry</h3>
-        <p>A damaged account or sites answer threw while the app started, as an unhandled rejection, and left the list of sites undefined.<span class="by">Found by <code>corrupt-data</code> and <code>unhandled-rejection</code>.</span></p>
-        <a class="fix" href="https://github.com/huacnlee/nsmetry/pull/28">Pull request #28, in review</a>
-      </li>
-    </ul>
+    <p class="intro prose" id="found-summary">Found by running nsh-chaos on open-source NSH apps, and sent to each project as a pull request with the fix. Most needed no outage at all: slow answers, a quick second action, a device waking up or one damaged answer were enough.</p>
+    <ul class="found" id="found-latest"></ul>
+    <p class="found-all"><a class="button" href="found/" id="found-link">See every bug it found</a></p>
   </div>
 </section>
 
@@ -611,6 +570,16 @@ show(reduce ? "min" : "full");
 new IntersectionObserver((entries, obs) => {
   if (entries.some((e) => e.isIntersecting)) { obs.disconnect(); play(); }
 }, { threshold: 0.35 }).observe(svg);
+
+// The latest bugs found, from the same data as found/.
+fetch("found/findings.json").then((r) => r.json()).then(({ findings }) => {
+  const list = findings.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const projects = new Set(list.map((f) => f.project)).size;
+  const date = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  document.getElementById("found-latest").innerHTML = list.slice(0, 4).map((f) =>
+    `<li><a href="found/#${f.id}"><span class="p">${esc(f.project)}</span><span class="t">${esc(f.title)}</span><span class="d">${date(f.date)}</span></a></li>`).join("");
+  document.getElementById("found-link").textContent = `See all ${list.length} bugs in ${projects} projects`;
+}).catch(() => {});
 
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   const text = document.getElementById(b.dataset.copy).textContent;

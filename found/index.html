@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bugs nsh-chaos found</title>
+<meta name="description" content="Bugs nsh-chaos found in open-source Native Shell apps, each with the pull request that fixed it.">
+<meta property="og:title" content="Bugs nsh-chaos found">
+<meta property="og:description" content="Bugs found by deterministic simulation testing in open-source Native Shell apps, each with its fix.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@300..900,0..1,0..1&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .page { padding-top: clamp(24px, 5vw, 56px); }
+  .page h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -0.03em; font-weight: 800; max-width: 18ch; }
+  .lede { color: var(--ink-soft); font-size: 1.12rem; margin: 18px 0 0; max-width: 62ch; }
+  .lede strong { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  /* What went wrong: a bar per kind, each one a filter */
+  .kinds { margin: 44px 0 0; max-width: 760px; }
+  .kinds h2 { font-size: 1rem; font-weight: 650; letter-spacing: 0; margin-bottom: 10px; }
+  .bars { list-style: none; margin: 0; padding: 0; }
+  .bar { display: grid; grid-template-columns: 15.5em minmax(0, 1fr) 3em; align-items: center; gap: 14px; width: 100%; font: inherit; font-size: 0.95rem; text-align: left; background: none; border: 0; border-top: 1px solid var(--grid); padding: 8px 6px; color: var(--ink); cursor: pointer; border-radius: 0; }
+  .bars li:last-child .bar { border-bottom: 1px solid var(--grid); }
+  .bar:hover { background: var(--sheet); }
+  .bar .track { height: 12px; background: repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 10%); border-radius: 2px; }
+  .bar .fill { display: block; height: 100%; background: var(--ink); border-radius: 2px; min-width: 3px; }
+  .bar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+  .bar[aria-pressed="true"] { background: var(--marker-soft); }
+  .bar[aria-pressed="true"] .fill { background: var(--red); }
+  .kinds .hint { color: var(--muted); font-size: 0.88rem; margin: 8px 0 0; }
+
+  /* Filters */
+  .filters { position: sticky; top: 0; z-index: 2; background: var(--paper); margin-top: 48px; padding: 14px 0; border-bottom: 1.5px solid var(--ink); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  .field input, .field select { font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--grid-strong); border-radius: 6px; padding: 8px 10px; }
+  .field input { width: min(320px, 70vw); }
+  .field input:focus, .field select:focus { border-color: var(--pen); outline: none; box-shadow: 0 0 0 3px var(--pen-soft); }
+  .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 7px 12px; border: 0; background: var(--sheet); color: var(--ink); cursor: pointer; }
+  .seg button + button { border-left: 1.5px solid var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+  .count { margin-left: auto; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; align-self: center; }
+  .clear { font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--pen); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 2px; align-self: center; }
+
+  /* The list */
+  .month { font-size: 1rem; font-weight: 650; color: var(--muted); letter-spacing: 0; margin: 34px 0 0; padding-bottom: 6px; }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .item { border-top: 1px solid var(--grid-strong); }
+  .item:last-child { border-bottom: 1px solid var(--grid-strong); }
+  .item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; gap: 4px 20px; padding: 13px 6px; align-items: baseline; }
+  .item summary::-webkit-details-marker { display: none; }
+  .item summary:hover { background: var(--sheet); }
+  .item .proj { font-weight: 650; overflow-wrap: anywhere; }
+  .item .title { color: var(--ink); }
+  .item .title::before { content: "+"; display: inline-block; width: 1.1em; color: var(--muted); font-weight: 600; }
+  .item[open] .title::before { content: "−"; }
+  .status { font-size: 0.82rem; font-weight: 600; white-space: nowrap; color: var(--muted); }
+  .status.open { color: var(--ink); background: var(--marker-soft); padding: 1px 6px; border-radius: 3px; }
+  .body { padding: 2px 6px 20px calc(9.5em + 20px + 1.1em + 6px); max-width: calc(9.5em + 20px + 74ch); }
+  .body p { color: var(--ink-soft); margin: 0 0 10px; }
+  .body .numbers { color: var(--ink); font-weight: 550; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 0.9rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); }
+  .tag { font: inherit; font-family: var(--font); font-variation-settings: "MONO" 1; font-size: 0.82rem; background: var(--paper-deep); color: var(--ink); border: 1px solid transparent; border-radius: 3px; padding: 1px 6px; cursor: pointer; }
+  .tag:hover { border-color: var(--ink); }
+  .more { margin: 24px 0 0; }
+  .empty { padding: 40px 0; color: var(--ink-soft); }
+  .add { margin-top: 64px; max-width: var(--measure); color: var(--ink-soft); }
+  .add h2 { font-size: 1.3rem; margin-bottom: 10px; color: var(--ink); }
+
+  @media (max-width: 720px) {
+    .bar { grid-template-columns: minmax(0, 1fr) 2.5em; }
+    .bar .track { grid-column: 1 / -1; grid-row: 2; }
+    .item summary { grid-template-columns: minmax(0, 1fr) auto; }
+    .item .title { grid-column: 1 / -1; grid-row: 2; }
+    .body { padding-left: 6px; }
+    .filters { position: static; }
+    .count { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../" aria-label="nsh-chaos home">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#dde4da"/><path d="M3 16h6l3-10 3 16 3-6h7" fill="none" stroke="#172536" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="22" r="3.2" fill="none" stroke="#c2342b" stroke-width="2"/></svg>
+    nsh-chaos
+  </a>
+  <nav aria-label="Site">
+    <a href="../docs/">Docs</a>
+    <a href="./" aria-current="page">Bugs it found</a>
+    <a href="https://github.com/JetSquirrel/nsh-chaos">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap page">
+  <h1>Bugs nsh-chaos found</h1>
+  <p class="lede" id="summary">Bugs found by running nsh-chaos on open-source Native Shell apps. Each links to the pull request that fixes it.</p>
+  <noscript><p class="lede">The list needs JavaScript. The same data is in <a href="findings.json">findings.json</a>.</p></noscript>
+
+  <section class="kinds" aria-labelledby="kinds-title" hidden>
+    <h2 id="kinds-title">What went wrong</h2>
+    <ul class="bars" id="bars"></ul>
+    <p class="hint">Pick one to list only those.</p>
+  </section>
+
+  <div class="filters" role="search" hidden>
+    <label class="field">Search
+      <input type="search" id="q" placeholder="A project, a check, a word" autocomplete="off">
+    </label>
+    <label class="field">Project
+      <select id="project"><option value="">All projects</option></select>
+    </label>
+    <div class="field" role="group" aria-labelledby="status-label">
+      <span id="status-label">Status</span>
+      <div class="seg" id="status">
+        <button type="button" data-status="" aria-pressed="true">All</button>
+        <button type="button" data-status="fixed" aria-pressed="false">Fixed</button>
+        <button type="button" data-status="open" aria-pressed="false">In review</button>
+      </div>
+    </div>
+    <button type="button" class="clear" id="clear" hidden>Clear filters</button>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
+
+  <div id="list"></div>
+
+  <section class="add" aria-labelledby="add-title">
+    <h2 id="add-title">Found one with nsh-chaos?</h2>
+    <p>Add it to <a href="https://github.com/JetSquirrel/nsh-chaos-site/blob/main/found/findings.json">findings.json</a> in a pull request: the project, what went wrong, the checks and presets that caught it, and a link to the fix.</p>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <span>nsh-chaos is open source under Apache-2.0.</span>
+  <a href="https://github.com/JetSquirrel/nsh-chaos">Source on GitHub</a>
+  <a href="../docs/">Docs</a>
+  <a href="https://nsh.dev">Native Shell</a>
+</footer>
+
+<script>
+const PAGE = 50;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const state = { q: "", project: "", kind: "", status: "", shown: PAGE };
+let DATA, KINDS;
+
+function readURL() {
+  const p = new URLSearchParams(location.search);
+  for (const k of ["q", "project", "kind", "status"]) state[k] = p.get(k) ?? "";
+}
+function writeURL() {
+  const p = new URLSearchParams();
+  for (const k of ["q", "project", "kind", "status"]) if (state[k]) p.set(k, state[k]);
+  const qs = p.toString();
+  history.replaceState(null, "", (qs ? "?" + qs : location.pathname) + location.hash);
+}
+
+/** Every filter but the one named, so the bars count what the other filters leave. */
+function matches(f, skip) {
+  if (skip !== "kind" && state.kind && f.kind !== state.kind) return false;
+  if (state.project && f.project !== state.project) return false;
+  if (state.status && f.status !== state.status) return false;
+  if (state.q) {
+    const hay = [f.project, f.repo, f.title, f.detail, f.numbers ?? "", KINDS[f.kind], ...f.found].join(" ").toLowerCase();
+    if (!state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+function renderBars() {
+  const pool = DATA.filter((f) => matches(f, "kind"));
+  const counts = Object.keys(KINDS).map((k) => [k, pool.filter((f) => f.kind === k).length]).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...counts.map((c) => c[1]));
+  $("bars").innerHTML = counts.map(([k, n]) => `<li><button type="button" class="bar" data-kind="${k}" aria-pressed="${state.kind === k}">
+    <span>${esc(KINDS[k])}</span><span class="track" aria-hidden="true"><span class="fill" style="width:${n ? (n / max) * 100 : 0}%"></span></span><span class="n">${n}</span></button></li>`).join("");
+}
+
+function item(f) {
+  const pr = `https://github.com/${f.repo}/pull/${f.pr}`;
+  return `<li class="item"><details id="${esc(f.id)}">
+    <summary><span class="proj">${esc(f.project)}</span><span class="title">${esc(f.title)}</span><span class="status ${f.status}">${f.status === "open" ? "In review" : "Fixed"}</span></summary>
+    <div class="body">
+      <p>${esc(f.detail)}</p>
+      ${f.numbers ? `<p class="numbers">${esc(f.numbers)}</p>` : ""}
+      <div class="meta">
+        <span class="tags">Found with ${f.found.map((t) => `<button type="button" class="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</span>
+        <a href="${pr}">${esc(f.repo)} pull request #${f.pr}</a>
+        <a href="#${esc(f.id)}" class="permalink" aria-label="Link to this bug">Link</a>
+      </div>
+    </div>
+  </details></li>`;
+}
+
+function renderList() {
+  const list = DATA.filter((f) => matches(f));
+  const shown = list.slice(0, state.shown);
+  $("count").textContent = list.length === DATA.length ? `${DATA.length} bugs` : `${list.length} of ${DATA.length} bugs`;
+  $("clear").hidden = !(state.q || state.project || state.kind || state.status);
+  if (!list.length) {
+    $("list").innerHTML = `<div class="empty"><p>No bugs match these filters.</p><button type="button" class="button" data-clear>Clear filters</button></div>`;
+    return;
+  }
+  // Newest first, under a heading per month.
+  const months = new Map();
+  for (const f of shown) {
+    const m = new Date(f.date + "T00:00:00Z").toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
+    if (!months.has(m)) months.set(m, []);
+    months.get(m).push(f);
+  }
+  let html = "";
+  for (const [m, fs] of months) html += `<h2 class="month">${m}</h2><ul class="items">${fs.map(item).join("")}</ul>`;
+  const left = list.length - shown.length;
+  if (left > 0) html += `<p class="more"><button type="button" class="button" data-more>Show ${Math.min(PAGE, left)} more of ${left}</button></p>`;
+  $("list").innerHTML = html;
+}
+
+function render() {
+  $("q").value = state.q;
+  $("project").value = state.project;
+  document.querySelectorAll("[data-status]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === state.status)));
+  renderBars();
+  renderList();
+  writeURL();
+}
+function set(changes) { Object.assign(state, changes, { shown: PAGE }); render(); }
+
+function openHash() {
+  const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "center" }); }
+}
+
+fetch("findings.json").then((r) => r.json()).then((json) => {
+  KINDS = json.kinds;
+  DATA = json.findings.slice().sort((a, b) => b.date.localeCompare(a.date) || a.project.localeCompare(b.project));
+  const projects = [...new Set(DATA.map((f) => f.project))].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+  const fixed = DATA.filter((f) => f.status === "fixed").length;
+  $("summary").innerHTML = `<strong>${DATA.length}</strong> bugs in <strong>${projects.length}</strong> open-source Native Shell projects, <strong>${fixed}</strong> of them fixed upstream. Each links to the pull request with the fix.`;
+  $("project").insertAdjacentHTML("beforeend", projects.map((p) => `<option>${esc(p)}</option>`).join(""));
+  document.querySelector(".kinds").hidden = false;
+  document.querySelector(".filters").hidden = false;
+  readURL();
+  // A bug linked by its id is shown whatever the filters in the link say.
+  if (location.hash) {
+    const target = DATA.findIndex((f) => "#" + f.id === decodeURIComponent(location.hash));
+    if (target >= 0) state.shown = Math.max(PAGE, target + 1);
+  }
+  render();
+  openHash();
+}).catch(() => {
+  $("list").innerHTML = `<p class="empty">The list didn't load. The data is in <a href="findings.json">findings.json</a>.</p>`;
+});
+
+let typing;
+$("q").addEventListener("input", (e) => { clearTimeout(typing); typing = setTimeout(() => set({ q: e.target.value.trim() }), 120); });
+$("project").addEventListener("change", (e) => set({ project: e.target.value }));
+$("status").addEventListener("click", (e) => { const b = e.target.closest("[data-status]"); if (b) set({ status: b.dataset.status }); });
+$("bars").addEventListener("click", (e) => { const b = e.target.closest("[data-kind]"); if (b) set({ kind: state.kind === b.dataset.kind ? "" : b.dataset.kind }); });
+$("clear").addEventListener("click", () => set({ q: "", project: "", kind: "", status: "" }));
+$("list").addEventListener("click", (e) => {
+  if (e.target.closest("[data-clear]")) return set({ q: "", project: "", kind: "", status: "" });
+  if (e.target.closest("[data-more]")) { state.shown += PAGE; renderList(); return; }
+  const tag = e.target.closest("[data-tag]");
+  if (tag) { set({ q: tag.dataset.tag }); $("q").focus(); window.scrollTo({ top: document.querySelector(".filters").offsetTop - 8 }); }
+});
+addEventListener("hashchange", openHash);
+</script>
+</body>
+</html>
