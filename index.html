@@ -328,27 +328,52 @@ press = <span class="s">"Refresh"</span></pre>
 <section class="block" id="found" aria-labelledby="found-title">
   <div class="wrap">
     <h2 id="found-title">Bugs it found in real apps</h2>
-    <p class="intro prose">None of these needed a failing network: slow answers, a quick second click or a damaged saved file were enough. Each was fixed with a test that fails without the fix.</p>
+    <p class="intro prose">Found by running nsh-chaos on open-source NSH apps, and sent to each project as a pull request with the fix. Most needed no outage at all: slow answers, a quick second action, a device waking up or one damaged answer were enough.</p>
     <ul class="found">
+      <li>
+        <h3>noop</h3>
+        <p>Typing a slash command before settings had loaded sent a new settings request on every keystroke, up to 7 at once. A status answer missing a field threw, and a damaged settings answer became an unhandled rejection.<span class="by">Found by <code>max-inflight</code> on a slow network, and by <code>corrupt-data</code>. Seeds passing went from 10 of 16 to 16 of 16.</span></p>
+        <a class="fix" href="https://github.com/huacnlee/noop/pull/649">Fixed in pull request #649</a>
+      </li>
+      <li>
+        <h3>Mewla</h3>
+        <p>Coming back from sleep, two handlers refreshed pending enrollments in the same tick and sent the same request twice. An update answer without a version threw.<span class="by">Found with <code>sleep-wake</code> and <code>lifecycle</code>, and by <code>corrupt-data</code>.</span></p>
+        <a class="fix" href="https://github.com/daoleno/mewla/pull/134">Fixed in pull request #134</a>
+      </li>
       <li>
         <h3>nsh-o11y</h3>
         <p>The log view threw when its data got shorter than what it showed. In GrepDash, any search that found fewer lines crashed the Logs page.<span class="by">Found by <code>app-crash</code> while switching tables on a slow database.</span></p>
-        <a class="fix" href="https://github.com/JetSquirrel/nsh-o11y/pull/22">Fixed in 0.4.1</a>
+        <a class="fix" href="https://github.com/JetSquirrel/nsh-o11y/pull/22">Fixed in pull request #22</a>
+      </li>
+      <li>
+        <h3>nsh-o11y example</h3>
+        <p>After hours of sleep, the live dashboard caught up one sample per 100 ms in a single call: 288,000 samples after 8 hours. NSH stopped it at its 2 s limit, again on every tick.<span class="by">Found by <code>event-loop-stall</code> with <code>sleep-wake</code> and <code>clock-skew</code>: 13 of 72 seeds stalled.</span></p>
+        <a class="fix" href="https://github.com/JetSquirrel/nsh-o11y/pull/21">Fixed in pull request #21</a>
       </li>
       <li>
         <h3>GrepDash</h3>
         <p>On a slow database, an older answer replaced a newer one: another table's log lines, another trace, a pipeline's YAML over the one being edited. The live tail added the same lines twice.<span class="by">Found by invariants that compare what is picked with what is shown.</span></p>
-        <a class="fix" href="https://github.com/JetSquirrel/GrepDash/pull/26">Fix: pull request #26</a>
+        <a class="fix" href="https://github.com/JetSquirrel/GrepDash/pull/26">Fixed in pull request #26</a>
       </li>
       <li>
         <h3>Petal</h3>
         <p>Switching databases within 300 ms saved one database's graph styles under the other's, for good. One damaged settings entry hid every saved connection.<span class="by">Found by an invariant on saved styles, and by <code>storage-corrupt</code>.</span></p>
-        <a class="fix" href="https://github.com/JetSquirrel/petal/pull/21">Fix: pull request #21</a>
+        <a class="fix" href="https://github.com/JetSquirrel/petal/pull/21">Fixed in pull request #21</a>
       </li>
       <li>
         <h3>Nex</h3>
         <p>A saved setting of the wrong type was used as it was, instead of falling back to its default.<span class="by">Found by <code>storage-corrupt</code>.</span></p>
-        <a class="fix" href="https://github.com/huacnlee/nex/pull/79">Fix: pull request #79</a>
+        <a class="fix" href="https://github.com/huacnlee/nex/pull/79">Fixed in pull request #79</a>
+      </li>
+      <li>
+        <h3>Mahjong</h3>
+        <p>Building the sound effects at startup took about 4.8 million function calls on the JavaScript thread, and went past NSH's 2 s limit when the machine was busy.<span class="by">Found by <code>event-loop-stall</code>: no seed of 30 passed before the fix, all 30 after.</span></p>
+        <a class="fix" href="https://github.com/huacnlee/mahjong/pull/3">Pull request #3, in review</a>
+      </li>
+      <li>
+        <h3>nsmetry</h3>
+        <p>A damaged account or sites answer threw while the app started, as an unhandled rejection, and left the list of sites undefined.<span class="by">Found by <code>corrupt-data</code> and <code>unhandled-rejection</code>.</span></p>
+        <a class="fix" href="https://github.com/huacnlee/nsmetry/pull/28">Pull request #28, in review</a>
       </li>
     </ul>
   </div>
