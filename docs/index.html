@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docs · nsh-chaos</title>
-<meta name="description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, reports and CI.">
+<meta name="description" content="How to configure and run nsh-chaos: routes, probes, actions, presets, faults, oracles, scripts, the library, the CLI, black-box runs of a built app, reports and CI.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,6 +87,7 @@
     <li><a href="#cli">The command</a></li>
     <li><a href="#reports">Reports and CI</a></li>
     <li><a href="#library">In your own tests</a></li>
+    <li><a href="#blackbox">Black box: a built app</a></li>
   </ul>
   <p>More</p>
   <ul>
@@ -98,7 +99,7 @@
 
 <main class="doc">
   <h1>nsh-chaos docs</h1>
-  <p class="lede">nsh-chaos draws a scenario from a seed (network faults, lifecycle changes and user actions on virtual time), runs your app's real code through it headless under <code>nsh test</code>, and judges the run with checks every networked app should pass. A failing seed is run again, minimized and saved with a trace you can replay.</p>
+  <p class="lede">nsh-chaos draws a scenario from a seed (network faults, lifecycle changes and user actions on virtual time), runs your app's real code through it headless under <code>nsh test</code>, and judges the run with checks every networked app should pass. A failing seed is run again, minimized and saved with a trace you can replay. Only have a build? See <a href="#blackbox">Black box</a>.</p>
 
   <section id="install">
     <h2>Install</h2>
@@ -388,6 +389,8 @@ fault = { kind = <span class="s">"status"</span>, status = 500 }</pre>
     </table></div>
     <h3><code>nsh-chaos init [DIR]</code> and <code>nsh-chaos presets</code></h3>
     <p><code>init</code> writes a starter <code>nsh-chaos.toml</code> (<code>--entry</code> to name the entry). <code>presets</code> lists the presets.</p>
+    <h3><code>nsh-chaos blackbox APP</code></h3>
+    <p>Runs a built app through connection faults, with no source. See <a href="#blackbox">Black box</a>.</p>
   </section>
 
   <section id="reports">
@@ -417,6 +420,78 @@ chaos({
   probes: { loading: <span class="s">"id:loading"</span>, ready: <span class="s">"id:feed"</span> },
 }, { seeds: 30 });</pre>
     <p>The second argument takes <code>seeds</code> (a count, or a list), <code>seed</code>, <code>scenarios</code> (replay these exactly, such as a minimized one from a report), <code>guided</code> and <code>timeout</code>. For your own driver, <code>generateScenario</code>, <code>runScenario</code>, <code>resolveConfig</code> and <code>runGuided</code> are exported too.</p>
+  </section>
+
+  <section id="blackbox">
+    <h2>Black box: a built app</h2>
+    <p>When all you have is a build, <code>nsh-chaos blackbox</code> runs it as it ships: a macOS <code>.app</code>, a <code>.dmg</code> (mounted read-only, or used where it is already mounted) or an executable. It needs no source, no configuration file and no NSH.</p>
+<pre>nsh-chaos blackbox ~/Downloads/MyApp.dmg -n 5 --duration 60
+nsh-chaos blackbox MyApp.app --preset outage,slow-loris --target <span class="s">'*.example.com'</span></pre>
+    <p>The app starts with <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> and <code>ALL_PROXY</code> pointing at a proxy the command runs. The seed draws the faults that proxy applies to the app's connections. Seeds run one after another in real time, so five seeds of 60 s take about five minutes.</p>
+    <div class="aside"><p>The app runs with its own data and keychain, against its real servers. Sign in once by hand to test the signed-in app, and use an account you can afford to test with: what a run changes on the server stays changed.</p></div>
+
+    <h3>Faults</h3>
+    <div class="table"><table>
+      <thead><tr><th>Preset</th><th>What happens to connections</th></tr></thead>
+      <tbody>
+        <tr><td><code>flaky-network</code></td><td>About 20% are reset and about 40% take 0.3–3 s to open, for most of the run.</td></tr>
+        <tr><td><code>outage</code></td><td>Every one is reset for 5–20 s.</td></tr>
+        <tr><td><code>upstream-down</code></td><td>The proxy refuses about 90% (502) for 10–30 s.</td></tr>
+        <tr><td><code>slow-loris</code></td><td>For 10–30 s, half never open and the others take 5–20 s.</td></tr>
+        <tr><td><code>stream-stall</code></td><td>For 10–30 s, half stop delivering after 2–64 KB without closing.</td></tr>
+        <tr><td><code>throttle</code></td><td>For 10–30 s, each delivers 2–20 KB a second.</td></tr>
+        <tr><td><code>mid-stream-cut</code></td><td>For 10–30 s, about 30% are closed after 1–32 KB.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Checks</h3>
+    <div class="table"><table>
+      <thead><tr><th>Oracle</th><th>Setting (default)</th><th>Fails when</th></tr></thead>
+      <tbody>
+        <tr><td><code>host-connect-rate</code></td><td><code>--max-host-rate</code> (10)</td><td>More connections than this to one host in any second, besides that second's biggest burst.</td></tr>
+        <tr><td><code>total-connect-rate</code></td><td><code>--max-total-rate</code> (30)</td><td>The same, over all hosts.</td></tr>
+        <tr><td><code>reconnect-backoff</code></td><td><code>--min-backoff</code> (200 ms)</td><td>While a host's connections keep failing, the median wait before the next is under this, or waits that are all under 1 s don't grow by half.</td></tr>
+        <tr><td><code>max-open-connections</code></td><td><code>--max-open</code> (16)</td><td>More connections than this are open at once.</td></tr>
+        <tr><td><code>app-exit</code></td><td></td><td>The app exits before the run ends: a crash, or a quit.</td></tr>
+        <tr><td><code>panic</code></td><td></td><td>A <code>panicked at</code> line in the app's output.</td></tr>
+        <tr><td><code>cpu-spin</code></td><td><code>--cpu-spin</code> (10 s)</td><td>The process stays at 90% CPU or more this long. 0 turns it off.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Connections opened within 100 ms of each other are one burst and count as one attempt: an app that starts 13 requests at once isn't storming.</p>
+
+    <h3>Every seed starts from the same state</h3>
+    <p>Before the first seed the app's data is saved. It is put back before each seed and after the run, so what one seed wrote doesn't change the next, and your app is left as it was. For a <code>.app</code> that is its folders under <code>~/Library</code> named by the bundle id, and its preferences. For a bare executable nothing is saved unless you name it with <code>--state</code>. The keychain isn't touched.</p>
+    <ul>
+      <li><strong>Quit the app first.</strong> The run refuses to start while the app is open, and stops if it is opened between seeds.</li>
+      <li><strong>Ctrl-C is safe.</strong> It stops the app and puts the state back before exiting.</li>
+      <li><strong>If the run was killed outright,</strong> the next one refuses and tells you where the saved state is. <code>nsh-chaos blackbox &lt;app&gt; --restore-state</code> puts it back.</li>
+    </ul>
+    <p>The saved copy is in <code>~/Library/Application Support/nsh-chaos/state/</code> until it is put back. It holds the app's private data, so keep it local.</p>
+
+    <h3>Options</h3>
+    <div class="table"><table>
+      <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>-n, --seeds N</code>, <code>--seed N</code></td><td>How many seeds (5), and the first one (1).</td></tr>
+        <tr><td><code>--duration S</code>, <code>--recovery S</code></td><td>Seconds per seed (60), and how many of them at the end have no faults (15).</td></tr>
+        <tr><td><code>--preset a,b</code></td><td>Only these presets.</td></tr>
+        <tr><td><code>--target HOSTS</code></td><td>Only fault connections to hosts matching one of these; <code>*</code> matches any text.</td></tr>
+        <tr><td><code>--state PATH</code>, <code>--no-state</code></td><td>Also save and put back this file or folder; or don't save anything.</td></tr>
+        <tr><td><code>--restore-state</code></td><td>Put back the state a killed run left saved, then exit.</td></tr>
+        <tr><td><code>--env KEY=VALUE</code>, <code>--arg ARG</code></td><td>An environment variable, or an argument, for the app. Repeat for more.</td></tr>
+        <tr><td><code>--out DIR</code></td><td>Where the report goes (default <code>.nsh-chaos/blackbox</code>).</td></tr>
+        <tr><td><code>-v, --verbose</code></td><td>Print the app's log as it runs.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The report folder has <code>report.json</code>, and in <code>traces/</code> a JSON trace and a readable <code>seed-N.timeline.txt</code> per seed. Failing seeds are copied to <code>failures/</code>. The exit codes are those of <a href="#reports"><code>run</code></a>.</p>
+
+    <h3>What it can't do</h3>
+    <ul>
+      <li><strong>It sees connections, not requests.</strong> HTTPS stays encrypted: the proxy sees host, port, timing and bytes. With HTTP/2 one connection carries many requests, so a request storm inside a healthy connection is invisible. The only URLs it sees over HTTPS are those the app prints in its own WARN and ERROR log lines.</li>
+      <li><strong>It doesn't minimize or replay.</strong> A seed fixes the faults, not what the app does with them, so running a failing seed again may pass.</li>
+      <li><strong>It has no screen and no user.</strong> There are no probes and no actions: the app sits where it opens. A signed-out app may make almost no connections.</li>
+      <li><strong>It only faults traffic that honors the proxy variables.</strong> Connections it sees going around the proxy are listed in the report, and a run where nothing used the proxy says so.</li>
+    </ul>
+    <p>If you have the source, use <code>nsh-chaos run</code>: it checks far more, and a failure there replays.</p>
   </section>
 
   <section id="websocket">

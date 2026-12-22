@@ -374,6 +374,32 @@ press = <span class="s">"Refresh"</span></pre>
   </div>
 </section>
 
+<section class="block" aria-labelledby="blackbox-title">
+  <div class="wrap">
+    <h2 id="blackbox-title">Only have the build?</h2>
+    <div class="split">
+      <div class="prose">
+        <p><code>nsh-chaos blackbox</code> takes a <code>.app</code>, a <code>.dmg</code> or an executable and runs it as it ships, behind a proxy that resets, refuses, delays, stalls, throttles and cuts its connections. The seed draws the faults.</p>
+        <p>It fails an app that floods a host with connections, reconnects without backing off, panics, exits or spins the CPU. The app's local data is saved first and put back before every seed and after the run.</p>
+        <p><strong>It sees less than a run from source.</strong> HTTPS stays encrypted, so it judges connections, not requests. It runs in real time, doesn't look at the screen, and can't minimize a failure.</p>
+        <p><a class="button" href="docs/#blackbox">Read about black-box runs</a></p>
+      </div>
+      <div>
+<pre aria-label="Black-box commands"><span class="c"># Quit the app first. Five seeds, 60 s each.</span>
+nsh-chaos blackbox ~/Downloads/MyApp.dmg
+
+<span class="c"># Two kinds of fault, on one service's hosts.</span>
+nsh-chaos blackbox MyApp.app \
+  --preset outage,slow-loris \
+  --target <span class="s">'*.example.com'</span>
+
+<span class="c"># Run one seed's faults again.</span>
+nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="block" aria-labelledby="start-title">
   <div class="wrap">
     <h2 id="start-title">Run it on your app</h2>
