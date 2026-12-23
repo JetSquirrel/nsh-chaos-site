@@ -1,4 +1,10 @@
 /* nsh-chaos site: chart paper, a blue pen, a highlighter for faults and a red pen for what failed. */
+/* Recursive (OFL, see fonts/OFL.txt): Latin only, weights 400 to 850, and MONO as its one other axis. */
+@font-face { font-family: "Recursive"; src: url(fonts/recursive-latin.woff2) format("woff2"); font-weight: 400 850; font-display: swap; }
+/* What shows until it arrives, set to the same width so that lines break in the same places. */
+@font-face { font-family: "Recursive stand-in"; src: local("Arial"), local("Roboto"); font-weight: 400 549; size-adjust: 114%; ascent-override: 83%; descent-override: 22%; line-gap-override: 0%; }
+@font-face { font-family: "Recursive stand-in"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"); font-weight: 550 850; size-adjust: 106%; ascent-override: 89.5%; descent-override: 23.5%; line-gap-override: 0%; }
+
 :root {
   --paper: #e7ece4;
   --paper-deep: #dde4da;
@@ -13,7 +19,7 @@
   --marker: #f2c94c;
   --marker-soft: #f7e3a1;
   --red: #c2342b;
-  --font: "Recursive", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Recursive", "Recursive stand-in", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --measure: 68ch;
   --wide: 1160px;
   --gutter: clamp(20px, 5vw, 56px);
@@ -27,7 +33,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font);
-  font-variation-settings: "MONO" 0, "CASL" 0;
+  font-variation-settings: "MONO" 0;
   font-size: 17px;
   line-height: 1.55;
   font-weight: 400;
@@ -39,8 +45,8 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; border-radius: 2px; }
 
 code, pre, kbd, .mono {
-  font-family: var(--font);
-  font-variation-settings: "MONO" 1, "CASL" 0;
+  font-family: "Recursive", Menlo, Consolas, ui-monospace, monospace;
+  font-variation-settings: "MONO" 1;
   font-size: 0.9em;
 }
 :not(pre) > code { background: var(--paper-deep); padding: 0.08em 0.35em; border-radius: 3px; overflow-wrap: break-word; }

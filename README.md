@@ -9,6 +9,7 @@ The website for [nsh-chaos](https://github.com/JetSquirrel/nsh-chaos): static HT
 - `docs/index.html`: the docs.
 - `found/index.html`: the pull requests with bugs nsh-chaos found, rendered from `found/findings.json`. The home page shows the latest four.
 - `assets/site.css`: shared styles.
+- `assets/fonts/`: [Recursive](https://github.com/arrowtype/recursive) and its licence. See [The font](#the-font).
 
 Preview with `python3 -m http.server` in this folder.
 
@@ -29,6 +30,19 @@ Add a pull request to `prs` in `found/findings.json`, with one entry in its `fix
 | `fixes[].detail` | The cause and the fix, in two or three sentences. |
 | `fixes[].found` | The checks and presets that caught it, such as `corrupt-data` or `max-inflight`. `trace` if it came from reading the trace of a failing run; then say so in `detail`. |
 | `fixes[].numbers` | Optional: numbers for this bug alone. |
+
+## The font
+
+`recursive-latin.woff2` is the Latin file Google Fonts serves for Recursive v44, cut down to what the pages use: weights 400 to 850, the `MONO` axis, and no `CASL` axis. It is 69 KB instead of 142. A character outside Latin, or a weight outside that range, needs a new file:
+
+```python
+# uvx --from "fonttools[woff]" python cut.py
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+font = instancer.instantiateVariableFont(TTFont("latin.woff2"), {"CASL": 0, "wght": (400, 850)})
+font.flavor = "woff2"
+font.save("recursive-latin.woff2")
+```
 
 ## The opening's data
 

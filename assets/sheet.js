@@ -26,10 +26,18 @@ for (const row of document.querySelectorAll("[data-preset]")) {
     (row.classList.contains("seen") ? `<svg style="left:calc(${at(windows[0][0])} - 1.6%);width:${((windows[1][1] - windows[0][0]) / LANE) * 100 + 3.2}%" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M60 9C30 -3 2 14 1 50c0 32 26 47 52 47 28 0 46-16 46-47C99 14 74 -2 45 1" fill="none" stroke="#c2342b" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>` : "");
 }
 
+const strips = [...document.querySelectorAll("[data-check]")], skyline = document.getElementById("skyline");
+let drawn = "";
 function bars() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  for (const c of document.querySelectorAll("[data-check]")) {
-    const w = (c.width = Math.round(c.clientWidth * dpr)), h = (c.height = Math.round(c.clientHeight * dpr)), g = c.getContext("2d");
+  // A phone's address bar sliding away is a resize too, but nothing here changes size.
+  const dpr = Math.min(devicePixelRatio || 1, 2), size = `${innerWidth} ${dpr}`;
+  if (size === drawn) return;
+  drawn = size;
+  // Read every size before changing any, so the page is laid out once.
+  const sizes = new Map([...strips, skyline].map((c) => [c, [Math.round(c.clientWidth * dpr), Math.round(c.clientHeight * dpr)]]));
+  const open = (c) => { const [w, h] = sizes.get(c); c.width = w; c.height = h; return [w, h, c.getContext("2d")]; };
+  for (const c of strips) {
+    const [w, h, g] = open(c);
     const hex = checks[c.dataset.check], failed = (i) => (parseInt(hex[i >> 2], 16) >> (3 - (i & 3))) & 1;
     for (let i = 0; i < 1000; i++) {
       const x = (i / 1000) * w, f = failed(i);
@@ -38,7 +46,7 @@ function bars() {
     }
   }
   // The edge of the night: a needle for each seed.
-  const c = document.getElementById("skyline"), w = (c.width = Math.round(c.clientWidth * dpr)), h = (c.height = Math.round(c.clientHeight * dpr)), g = c.getContext("2d");
+  const [w, h, g] = open(skyline);
   const step = w / requests.length, most = Math.sqrt(Math.max(...requests));
   g.fillStyle = "#0a111c";
   requests.forEach((n, i) => { const y = Math.max(2, (Math.sqrt(n) / most) * h); g.fillRect(Math.floor(i * step), h - y, Math.ceil(step), y); });
@@ -50,3 +58,8 @@ const seen = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); }
 }, { rootMargin: "0px 0px -18% 0px" });
 document.querySelectorAll(".sweep").forEach((n) => seen.observe(n));
+
+// The still picture at the foot of the page is fetched only by those who get near it.
+const dusk = document.querySelector(".dusk");
+const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { dusk.classList.add("near"); near.disconnect(); } }, { rootMargin: "0px 0px 150% 0px" });
+near.observe(dusk);

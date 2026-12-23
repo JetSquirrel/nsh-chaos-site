@@ -10,9 +10,8 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@300..900,0..1,0..1&display=swap">
+<link rel="modulepreload" href="assets/storm.js">
+<link rel="preload" href="assets/storm.bin" as="fetch" crossorigin fetchpriority="low">
 <link rel="stylesheet" href="assets/site.css">
 <style>
   /* The scene: a landscape of real requests, drawn by assets/storm.js */
@@ -164,7 +163,8 @@
   .skyline { display: block; width: 100%; height: clamp(120px, 20vw, 320px); margin-top: clamp(48px, 6vw, 90px); }
   .sky-note { margin: 0; padding: 0 var(--edge); font-size: 0.92rem; color: #c6d1dc; }
   .dusk { position: relative; margin-top: -1px; padding: 26px 0 0; color: var(--bone); background: var(--night); overflow: hidden; }
-  .dusk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: max(380px, 39.6vw); background: url(assets/storm-poster.webp) center bottom / cover; -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+  .dusk.near::after { background-image: url(assets/storm-poster.webp); } /* loaded when it is a screen or two away */
+  .dusk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: max(380px, 39.6vw); background: center bottom / cover; -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
   .dusk > * { position: relative; z-index: 1; }
   .dusk .part { margin-top: clamp(56px, 7vw, 100px); }
   .start { list-style: none; padding: 0; margin: clamp(32px, 4vw, 56px) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(24px, 3vw, 48px); counter-reset: s; }

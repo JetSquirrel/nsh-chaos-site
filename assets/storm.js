@@ -239,16 +239,19 @@ function createRenderer(data) {
   if (!gl) throw new Error("no WebGL2");
   const hdr = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float");
 
-  const program = (vs, fs) => {
+  // Start them all, then ask how each went: asking waits for the answer, and drivers can compile several at once.
+  const start = (vs, fs) => {
     const p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const shaders = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => {
       const s = gl.createShader(type);
-      gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
-      gl.attachShader(p, s);
-    }
+      gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
+      return s;
+    });
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
+    return { p, shaders };
+  };
+  const finish = ({ p, shaders }) => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error([gl.getProgramInfoLog(p), ...shaders.map((s) => gl.getShaderInfoLog(s))].filter(Boolean).join("\n"));
     const u = {};
     for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
       const name = gl.getActiveUniform(p, i).name.replace("[0]", "");
@@ -256,10 +259,14 @@ function createRenderer(data) {
     }
     return { p, u };
   };
-  const P = {
-    needle: program(NEEDLE_VS, NEEDLE_FS), band: program(BAND_VS, BAND_FS), sky: program(FULL_VS, SKY_FS),
-    down: program(FULL_VS, DOWN_FS), up: program(FULL_VS, UP_FS), final: program(FULL_VS, FINAL_FS),
-  };
+  const P = Object.fromEntries(Object.entries({
+    needle: start(NEEDLE_VS, NEEDLE_FS), band: start(BAND_VS, BAND_FS), sky: start(FULL_VS, SKY_FS),
+    down: start(FULL_VS, DOWN_FS), up: start(FULL_VS, UP_FS), final: start(FULL_VS, FINAL_FS),
+  }).map(([name, begun]) => [name, finish(begun)]));
+
+  // Needles lie in the buffer far row to near. upTo[r] is how many the first r rows hold.
+  const upTo = new Uint32Array(SEEDS + 1);
+  for (let r = 0; r < SEEDS; r++) upTo[r + 1] = upTo[r] + data.counts[r];
 
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -325,9 +332,11 @@ function createRenderer(data) {
     gl.useProgram(P.needle.p); shared(P.needle.u);
     gl.uniform1f(P.needle.u.u_head, s.head); gl.uniform4fv(P.needle.u.u_taps, s.taps);
     gl.bindVertexArray(V.needles);
+    // Rows less than 0.5 in front of the camera are clear in the shader, and those behind it out of view: leave both out.
+    const ahead = upTo[clamp(Math.ceil(SEEDS + (eye.z - 0.5) / DZ), 0, SEEDS)];
     for (const m of s.mirror ? [-1, 1] : [1]) {
       gl.uniform1f(P.needle.u.u_mirror, m);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, data.total);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, ahead);
     }
 
     // Glow: down a chain of half sizes and back up, adding each.
@@ -393,6 +402,8 @@ function landscape(data, reduced) {
   let slow = 0, frames = 0;
   function loop(now) {
     raf = 0;
+    // The glide is slow: on a 120 Hz screen, every other frame is enough.
+    if (last && now - last < 10) { wake(); return; }
     const gap = last ? now - last : 16;
     last = now;
     if (gap < 250) {
