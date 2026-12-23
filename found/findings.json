@@ -3,10 +3,120 @@
     "storm": "Too many requests",
     "stale": "An older answer shown",
     "bad-data": "Thrown by a bad answer",
+    "stuck": "Never recovered by itself",
     "stall": "App froze",
     "saved": "Saved data lost or wrong"
   },
   "prs": [
+    {
+      "id": "boop-2",
+      "date": "2026-12-21",
+      "project": "Boop",
+      "repo": "jt-wang/boop",
+      "pr": 2,
+      "status": "open",
+      "title": "One failed answer at launch no longer leaves the phone app disconnected",
+      "fixes": [
+        {
+          "kind": "bad-data",
+          "title": "One failed answer on the Discover page threw",
+          "detail": "A 5xx answer to a GET was returned as if it were the data, so the page called filter on an error object. When that happened while connecting, the error was swallowed and the app said \"Not connected\" until it was restarted. A 5xx is now an error.",
+          "found": [
+            "app-crash",
+            "upstream-503-storm"
+          ]
+        },
+        {
+          "kind": "bad-data",
+          "title": "A failed account answer asked for a name the assistant already had",
+          "detail": "One 503 on /me right after pairing was kept as the account. The app showed its first-run naming screen, where Continue would have renamed the assistant; with a page open, it threw. It now asks for /me again.",
+          "found": [
+            "app-crash"
+          ]
+        },
+        {
+          "kind": "stuck",
+          "title": "One failed list of threads kept the live connection from ever opening",
+          "detail": "A 500 on /threads at launch threw before the events socket was opened, and nothing tried again. The failed list no longer stops the connection.",
+          "found": [
+            "invariant"
+          ]
+        },
+        {
+          "kind": "stuck",
+          "title": "A failed first connection was never tried again",
+          "detail": "When opening the main thread failed once on the first connect, the live connection never opened and every message failed until a restart. It is now tried again, a little slower each time. This one came from reading the trace of the run that found the bug above.",
+          "found": [
+            "trace"
+          ]
+        },
+        {
+          "kind": "saved",
+          "title": "A damaged saved account stopped the app from connecting",
+          "detail": "A saved account with no assistant in it threw before the app asked for a new one, so it stayed on the naming screen. The saved copy is now used only if it names an assistant.",
+          "found": [
+            "storage-corrupt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dsh-anywhere-1",
+      "date": "2026-12-21",
+      "project": "DSH Anywhere",
+      "repo": "jt-wang/dsh-anywhere",
+      "pr": 1,
+      "status": "open",
+      "title": "The phone app recovers from a stalled answer and from a socket that went silent",
+      "fixes": [
+        {
+          "kind": "stuck",
+          "title": "An answer that stalled halfway kept the app offline until a restart",
+          "detail": "The time limit covered only the headers of an answer. When the body never came, the read waited forever and every later check waited behind it, though the computer was fine again. The limit now covers the body too.",
+          "found": [
+            "invariant",
+            "stream-stall"
+          ]
+        },
+        {
+          "kind": "stuck",
+          "title": "A chat opened on a dead socket stayed on \"Connecting…\"",
+          "detail": "A connection dropped without a close still looked open: the header said Connected, the chat never loaded, and approvals stopped arriving. A socket that carries nothing back for a newly opened stream is now replaced.",
+          "found": [
+            "ws-blackhole"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herdr-anywhere-8",
+      "date": "2026-12-21",
+      "project": "Herdr Anywhere",
+      "repo": "jt-wang/herdr-anywhere",
+      "pr": 8,
+      "status": "open",
+      "title": "A connection that never answers is tried again, and a damaged saved view is dropped",
+      "fixes": [
+        {
+          "kind": "stuck",
+          "title": "A connection that opened but never answered was never tried again",
+          "detail": "The first message had no time limit, so the app stayed on \"Connecting…\". Bringing it to the front or changing networks did nothing; only Try again helped. It now gives up after 10 seconds and reconnects.",
+          "found": [
+            "recovery",
+            "ws-blackhole"
+          ],
+          "numbers": "10 of 60 seeds never reconnected before the fix."
+        },
+        {
+          "kind": "saved",
+          "title": "A damaged saved view broke renaming spaces and opening tabs",
+          "detail": "The saved view was used without checking its shape, so layout edits failed with a raw error until the next reconnect. Parts of the wrong shape now read as empty.",
+          "found": [
+            "storage-corrupt"
+          ]
+        }
+      ]
+    },
     {
       "id": "nex-79",
       "date": "2026-12-17",
@@ -80,11 +190,19 @@
       "fixes": [
         {
           "kind": "stale",
-          "title": "On a slow database, an older answer replaced a newer one",
-          "detail": "Nothing had to fail, only be slow. Picking another table while one was loading showed the first table's log lines under the second. The same happened to columns, traces, flows and the schema tree; a late answer replaced the YAML being written in the pipeline editor; a slow check of the previous connection marked the current one disconnected.",
+          "title": "On a slow database, one table's log lines showed under another",
+          "detail": "Nothing had to fail, only be slow. Picking another table while one was loading showed the first table's log lines under the second. The same late answers could replace the YAML being written in the pipeline editor, or mark the current connection as disconnected. An answer to an older request is now dropped.",
           "found": [
             "invariant",
             "flaky-network"
+          ]
+        },
+        {
+          "kind": "stale",
+          "title": "A table was shown with another table's columns",
+          "detail": "Picking a table while the one before was still loading could leave the first one's columns under the second one's name. Traces, flows and the schema tree had the same fault.",
+          "found": [
+            "invariant"
           ]
         },
         {
