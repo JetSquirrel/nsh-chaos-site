@@ -10,13 +10,11 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@300..900,0..1,0..1&display=swap">
+<link rel="preload" href="findings.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <style>
   .page { padding-top: clamp(24px, 5vw, 56px); }
-  .page h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -0.03em; font-weight: 800; max-width: 18ch; }
+  .page h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -0.03em; font-weight: 800; }
   .lede { color: var(--ink-soft); font-size: 1.12rem; margin: 18px 0 0; max-width: 62ch; }
   .lede strong { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
 
@@ -36,6 +34,7 @@
 
   /* Filters */
   .filters { position: sticky; top: 0; z-index: 2; background: var(--paper); margin-top: 48px; padding: 14px 0; border-bottom: 1.5px solid var(--ink); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+  .filters[hidden] { display: none; }
   .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
   .field input, .field select { font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--grid-strong); border-radius: 6px; padding: 8px 10px; }
   .field input { width: min(320px, 70vw); }
@@ -47,7 +46,8 @@
   .count { margin-left: auto; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; align-self: center; }
   .clear { font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--pen); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 2px; align-self: center; }
 
-  /* The list */
+  /* The list. Until it is drawn, it keeps what follows it out of sight, so nothing jumps. */
+  #list:empty { min-height: 100vh; }
   .month { font-size: 1rem; font-weight: 650; color: var(--muted); letter-spacing: 0; margin: 34px 0 0; padding-bottom: 6px; }
   .items { list-style: none; margin: 0; padding: 0; }
   .item { border-top: 1px solid var(--grid-strong); }
@@ -92,6 +92,7 @@
     .count { margin-left: 0; width: 100%; }
   }
 </style>
+<noscript><style>#list:empty { min-height: 0; }</style></noscript>
 </head>
 <body>
 <header class="wrap top">

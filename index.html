@@ -10,134 +10,210 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23e7ece4'/%3E%3Cpath d='M3 16h6l3-10 3 16 3-6h7' fill='none' stroke='%23172536' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='22' r='3.2' fill='none' stroke='%23c2342b' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Recursive:wght,CASL,MONO@300..900,0..1,0..1&display=swap">
+<link rel="modulepreload" href="assets/storm.js">
+<link rel="preload" href="assets/storm.bin" as="fetch" crossorigin fetchpriority="low">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-  /* Hero */
-  .hero { padding-top: clamp(28px, 6vw, 72px); }
-  .hero h1 { font-size: clamp(2.4rem, 6.2vw, 4.9rem); max-width: 15ch; letter-spacing: -0.035em; line-height: 1.02; font-weight: 800; }
-  .hero .lede { font-size: clamp(1.05rem, 1.6vw, 1.22rem); color: var(--ink-soft); max-width: 60ch; margin: 26px 0 0; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 30px; }
-  .install { display: inline-flex; align-items: stretch; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--sheet); }
-  .install code { background: none; padding: 10px 14px; font-size: 0.9rem; white-space: nowrap; overflow-x: auto; max-width: 78vw; }
-  .install button { font: inherit; font-size: 0.85rem; font-weight: 600; border: 0; border-left: 1.5px solid var(--ink); background: var(--paper-deep); color: var(--ink); padding: 0 14px; cursor: pointer; }
-  .install button:hover { background: var(--ink); color: var(--sheet); }
+  /* The scene: a landscape of real requests, drawn by assets/storm.js */
+  :root { --night: #0a111c; --bone: #eef2ec; }
+  .scene { position: relative; background: var(--night); color: var(--bone); }
+  .stage { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
+  #storm { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: var(--night); }
+  .stage .top { position: absolute; inset: 0 0 auto; z-index: 3; max-width: none; }
+  .stage .brand, .stage .top nav a, .stage .top nav a:hover { color: var(--bone); }
 
-  /* The chart: seed 2 of examples/retry-storm */
-  .record { margin: clamp(40px, 6vw, 64px) 0 0; }
-  .sheet {
-    background: var(--sheet);
-    border: 1.5px solid var(--grid-strong);
-    border-radius: 8px;
-    padding: clamp(14px, 2.4vw, 26px) clamp(10px, 2.4vw, 26px) 12px;
+  .hero { position: absolute; z-index: 2; left: 0; right: 0; top: clamp(78px, 11vh, 130px); padding: 0 var(--gutter); pointer-events: none; }
+  .hero > * { pointer-events: auto; }
+  .hero h1 { font-size: min(clamp(2.5rem, 6.4vw, 8rem), 12vh); max-width: 18ch; letter-spacing: -0.045em; line-height: 0.96; font-weight: 850; text-wrap: balance; text-shadow: 0 0 60px rgb(10 17 28 / .7); }
+  .pitch .lede { font-size: clamp(0.95rem, 1.2vw, 1.12rem); max-width: 62ch; margin: 0; color: #dbe3ea; }
+  .pitch .lede a { color: inherit; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; margin-top: 18px; }
+  .install { display: inline-flex; align-items: stretch; border-radius: 6px; overflow: hidden; background: var(--bone); color: var(--ink); max-width: 100%; }
+  .install code { background: none; padding: 11px 16px; font-size: 0.88rem; white-space: nowrap; overflow-x: auto; }
+  .install button { font: inherit; font-size: 0.88rem; font-weight: 650; border: 0; border-left: 1.5px solid var(--grid-strong); background: transparent; color: var(--ink); padding: 0 16px; cursor: pointer; }
+  .install button:hover { background: var(--marker); }
+  .pitch .button { background: rgb(10 17 28 / .72); border-color: var(--bone); color: var(--bone); }
+  .pitch .button:hover { background: var(--bone); color: var(--ink); }
+
+  .foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 120px var(--gutter) clamp(20px, 3.4vh, 36px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 56px; background: linear-gradient(transparent, rgb(10 17 28 / .86) 46%, rgb(10 17 28 / .96)); pointer-events: none; }
+  .foot > * { pointer-events: auto; min-width: 0; }
+  .key { font-size: 0.9rem; color: #dbe3ea; max-width: 40ch; flex: 0 1 auto; }
+  .key p { margin: 0 0 10px; }
+  .key b { font-weight: 650; }
+  .key .blue { color: #9db7ff; } .key .amber { color: #ffc65c; } .key .red { color: #ff8d80; }
+  .links { display: flex; gap: 20px; white-space: nowrap; }
+  .links a, .links button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 900px) {
+    .foot { flex-direction: column; align-items: stretch; gap: 16px; }
+    .key { max-width: none; } .key p { margin-bottom: 4px; }
+    .actions .button { padding: 8px 14px; }
   }
-  .sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: 10px; padding: 0 4px; }
-  .sheet-head h2 { font-size: 1rem; font-weight: 650; letter-spacing: 0; }
-  .sheet-head h2 span { color: var(--muted); font-weight: 450; }
-  .toggle { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
-  .toggle button { font: inherit; font-size: 0.85rem; font-weight: 600; padding: 7px 12px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
-  .toggle button + button { border-left: 1.5px solid var(--ink); }
-  .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
-  .again { font: inherit; font-size: 0.85rem; font-weight: 600; background: none; border: 0; color: var(--pen); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 7px 4px; }
-  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .chart { width: 100%; height: auto; display: block; overflow: visible; }
-  .chart text { font-family: var(--font); }
-  .chart-scroll { overflow-x: auto; }
-  .chart-scroll .chart { min-width: 640px; }
-  .caption { margin: 10px 4px 4px; color: var(--ink-soft); font-size: 0.98rem; max-width: 80ch; min-height: 3.1em; }
-  .caption strong { color: var(--ink); font-weight: 650; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 4px 0; padding-top: 10px; border-top: 1px solid var(--grid); font-size: 0.84rem; color: var(--muted); }
-  .legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .sw { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }
-  .replay { margin-top: 18px; }
-  .replay pre { font-size: 13px; }
 
-  /* Sections */
-  section.block { margin-top: clamp(88px, 11vw, 136px); }
-  .block > .wrap > h2 { max-width: 22ch; }
-  .intro { color: var(--ink-soft); font-size: 1.08rem; margin-top: 16px; }
+  /* One failing run: all of it, and what is left of it */
+  .part.seed { margin-top: 0; padding-top: clamp(72px, 8vw, 120px); }
+  .run { margin-top: clamp(32px, 4vw, 56px); }
+  .run-row { display: grid; grid-template-columns: 1fr 3fr 2fr; column-gap: clamp(20px, 2.6vw, 40px); align-items: center; padding: 16px 0; border-top: 1px solid var(--grid-strong); }
+  .run-row.head { border: 0; padding: 0 0 10px; align-items: end; font-size: 1.02rem; color: var(--ink-soft); }
+  .run-row.head b { display: block; color: var(--ink); font-weight: 700; }
+  .run h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  .run h3 span { display: block; font-size: 1rem; font-weight: 450; letter-spacing: 0; color: var(--ink-soft); }
+  .run .left { margin: 0; font-size: clamp(1.2rem, 2vw, 1.85rem); font-weight: 750; letter-spacing: -0.025em; line-height: 1.15; }
+  .track { position: relative; min-height: 30px; }
+  .track i { position: absolute; top: 0; bottom: 0; font-style: normal; }
+  .track div { position: relative; height: 24px; margin: 3px 0; }
+  .track .w { background: var(--marker-soft); color: var(--ink-soft); font-size: 0.82rem; line-height: 24px; padding-left: 1.5%; border-radius: 3px; white-space: nowrap; box-sizing: border-box; }
+  .track .w.after { padding-left: 6.6%; }
+  .track .w.need { background: var(--marker); padding: 0; min-width: 8px; border-radius: 1px; box-shadow: 0 0 0 1.5px var(--ink); }
+  .track .t { width: 13px; height: 13px; top: 8px; bottom: auto; margin-left: -6.5px; border-radius: 50%; background: var(--pen); opacity: .28; }
+  .track .q { width: 2px; background: var(--ink); opacity: .3; }
+  .track .need { opacity: 1; z-index: 1; }
+  .track .q.need { width: 3px; }
+  .run-ticks { position: relative; height: 1.4em; font-size: 0.85rem; color: var(--muted); grid-column: 2; }
+  .run-ticks span { position: absolute; white-space: nowrap; transform: translateX(-50%); } .run-ticks span:first-child { transform: none; } .run-ticks span:last-child { transform: translateX(-100%); }
+  .cause { margin-top: clamp(36px, 4.5vw, 64px); }
+  .cause h3 { font-size: clamp(1.15rem, 1.9vw, 1.75rem); letter-spacing: -0.02em; }
+  .cause p { margin: 0; font-size: clamp(1.02rem, 1.4vw, 1.25rem); color: var(--ink-soft); max-width: 62ch; }
+  .line { position: relative; display: block; width: fit-content; margin: 0.3em 0 0.45em; background: none !important; padding: 0 !important; font-size: clamp(1.6rem, 5.4vw, 5rem); font-weight: 750; letter-spacing: -0.05em; line-height: 1.1; white-space: nowrap; }
+  .line svg { position: absolute; left: 74.4%; top: 50%; width: 19.4%; transform: translateY(-50%); overflow: visible; }
 
-  /* How a run works: a real sequence, drawn as a track */
-  .track { list-style: none; padding: 0; margin: 44px 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; counter-reset: step; }
-  .track li { position: relative; padding: 30px 18px 0 0; counter-increment: step; }
-  .track li::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: var(--ink); }
-  .track li:last-child::before { right: auto; width: 14px; }
-  .track li::after { content: counter(step); position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--sheet); border: 2px solid var(--ink); font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; line-height: 1; }
-  .track li.fail::after { border-color: var(--red); color: var(--red); }
-  .track h3 { font-size: 1rem; margin-bottom: 6px; }
-  .track p { font-size: 0.93rem; color: var(--ink-soft); margin: 0; }
+  /* Without motion or WebGL */
+  html:not(.live) .moving { display: none; }
+  .poster #storm { display: none; }
+  .poster .stage { background: var(--night) url(assets/storm-poster.webp) center / cover; }
 
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 64px); align-items: start; margin-top: 36px; }
-  .split .prose p { color: var(--ink-soft); }
-  .split .prose p strong { color: var(--ink); font-weight: 650; }
-  .seams { list-style: none; padding: 0; margin: 20px 0 0; }
-  .seams li { display: grid; grid-template-columns: 9.5em 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--grid-strong); font-size: 0.95rem; }
-  .seams li:last-child { border-bottom: 1px solid var(--grid-strong); }
-  .seams b { font-weight: 650; }
-  .seams span { color: var(--ink-soft); }
+  /* Below the scene: the same sheet. Six columns, ten seconds each, on one pair of margins. */
+  :root { --edge: max(64px, calc((100% - 1500px) / 2)); --gutter: var(--edge); --wide: none; }
+  .part { padding: 0 var(--edge); margin-top: clamp(96px, 12vw, 180px); }
+  .part.first { margin-top: clamp(72px, 8vw, 120px); }
+  .six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .part h2 { font-size: clamp(2.1rem, 4.6vw, 4.6rem); font-weight: 850; letter-spacing: -0.04em; line-height: 1; text-wrap: balance; }
+  .lead { max-width: 1000px; }
+  .lead p, .tell p { font-size: clamp(1.02rem, 1.4vw, 1.25rem); color: var(--ink-soft); max-width: 58ch; margin: 20px 0 0; }
+  .tell { grid-column: 1 / 3; padding-right: clamp(20px, 3vw, 48px); }
+  .tell h2 { font-size: clamp(2rem, 3.1vw, 3.1rem); }
+  .small h2 { font-size: clamp(2rem, 3.1vw, 3.1rem); }
+  .tell p { font-size: clamp(1rem, 1.15vw, 1.1rem); }
+  .tell strong { color: var(--ink); font-weight: 650; }
+  .show { grid-column: 3 / -1; display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .show pre { font-size: clamp(12.5px, 0.95vw, 14.5px); }
 
-  /* Oracles */
-  .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(28px, 5vw, 64px); margin-top: 44px; }
-  .group h3 { padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 4px; }
-  .group dl { margin: 0; }
-  .group dt { margin-top: 14px; font-size: 0.88rem; }
-  .group dt code { background: none; padding: 0; font-weight: 600; color: var(--ink); white-space: normal; }
-  .group dd { margin: 3px 0 0; color: var(--ink-soft); font-size: 0.95rem; }
-  .note { margin-top: 36px; color: var(--muted); font-size: 0.95rem; max-width: var(--measure); }
+  /* 18 bad days on one 60 s chart; what each does is written in the calm after 40 s */
+  .days { position: relative; margin-top: clamp(36px, 5vw, 64px); padding-top: 34px; background: linear-gradient(var(--grid-strong), var(--grid-strong)) 100% 34px / 1px 100% no-repeat, repeating-linear-gradient(90deg, var(--grid-strong) 0 1px, transparent 1px 25%) 0 34px / calc(100% * 4 / 6) 100% no-repeat, linear-gradient(var(--grid-strong), var(--grid-strong)) calc(100% * 4 / 6) 34px / 1px 100% no-repeat; }
+  .ticks { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(6, 1fr); font-size: 0.88rem; color: var(--muted); }
+  .ticks span:last-child { text-align: right; }
+  .days h3 { font-size: 0.95rem; font-weight: 650; padding: 26px 0 6px 10px; }
+  .preset { display: grid; grid-template-columns: 4fr 2fr; align-items: center; min-height: 46px; }
+  .preset:hover { background: rgb(243 246 241 / .8); }
+  .preset p { margin: 0; padding: 5px 0 5px 14px; font-size: 0.9rem; line-height: 1.35; color: var(--ink-soft); }
+  .preset code { display: block; background: none; padding: 0; color: var(--ink); font-weight: 700; font-size: 0.92rem; }
+  .lane { position: relative; height: 26px; }
+  .lane i { position: absolute; top: 0; bottom: 0; }
+  .lane .w { background: var(--marker); opacity: .88; border-radius: 3px; }
+  .lane .d { background: var(--ink); min-width: 5px; border-radius: 2px; top: 5px; bottom: 5px; }
+  .lane .d.on { background: linear-gradient(90deg, var(--ink) 55%, transparent); border-radius: 2px 0 0 2px; }
+  .lane .t { width: 12px; top: 7px; bottom: 7px; margin-left: -6px; border-radius: 50%; background: var(--pen); }
+  .lane svg { position: absolute; top: -13px; height: 52px; overflow: visible; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 0; padding: 26px 0 0 10px; font-size: 0.9rem; color: var(--ink-soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 9px; }
+  .legend i { width: 24px; height: 12px; border-radius: 3px; background: var(--marker); }
+  .legend .t { width: 12px; border-radius: 50%; background: var(--pen); } .legend .d { background: var(--ink); }
 
-  /* Presets: highlighter swatches, the same mark the chart uses for a fault window */
-  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 clamp(24px, 4vw, 48px); margin-top: 40px; }
-  .presets h3 { grid-column: 1 / -1; font-size: 0.95rem; color: var(--muted); font-weight: 600; margin: 26px 0 6px; }
-  .presets h3:first-child { margin-top: 0; }
-  .preset { padding: 10px 0 12px; border-top: 1px solid var(--grid-strong); }
-  .preset code { background: linear-gradient(transparent 18%, var(--marker-soft) 18%, var(--marker-soft) 88%, transparent 88%); padding: 0 4px; margin-left: -4px; font-weight: 600; white-space: normal; }
-  .preset p { margin: 4px 0 0; font-size: 0.93rem; color: var(--ink-soft); }
+  /* A bar for each of the 1,000 seeds */
+  .codes { margin-top: clamp(32px, 4vw, 52px); }
+  .code-row { display: grid; grid-template-columns: 2fr 3fr 1fr; align-items: baseline; margin-bottom: 30px; }
+  .code-row h3 { font-size: clamp(1.15rem, 1.9vw, 1.75rem); letter-spacing: -0.02em; }
+  .code-row code { background: none; padding: 0; font-size: 1em; }
+  .code-row p { margin: 0; color: var(--ink-soft); padding-right: 20px; }
+  .code-row b { text-align: right; color: var(--red); font-size: clamp(1.15rem, 1.9vw, 1.75rem); font-weight: 750; letter-spacing: -0.02em; white-space: nowrap; }
+  .code-row canvas { grid-column: 1 / -1; width: 100%; height: clamp(44px, 5vw, 76px); margin-top: 10px; display: block; }
+  .also { margin-top: 56px; }
+  .also > h3 { font-size: clamp(1.15rem, 1.9vw, 1.75rem); letter-spacing: -0.02em; }
+  .also dl { margin: 10px 0 0; }
+  .also dl > div { grid-column: span 2; padding: 18px 28px 0 0; }
+  .also dt { font-size: 0.95rem; } .also dt code { background: none; padding: 0; font-weight: 700; white-space: normal; }
+  .also dd { margin: 3px 0 0; color: var(--ink-soft); font-size: 0.97rem; }
+  .note { margin: 34px 0 0; color: var(--muted); font-size: 0.95rem; max-width: var(--measure); }
+
+  /* The clock crosses each chart once, as it does in the opening */
+  .live .sweep { clip-path: inset(-20px 100% -20px -20px); }
+  .live .sweep.seen { clip-path: inset(-20px -20px -20px -20px); transition: clip-path 1.5s cubic-bezier(.4, 0, .3, 1); }
 
   /* Found in real apps: the latest few, from found/findings.json */
-  .found { list-style: none; padding: 0; margin: 36px 0 0; }
+  .found { list-style: none; padding: 0; margin: clamp(32px, 4vw, 52px) 0 0; border-bottom: 1.5px solid var(--ink); }
   .found li { border-top: 1.5px solid var(--ink); }
-  .found li:last-child { border-bottom: 1.5px solid var(--ink); }
-  .found a { display: grid; grid-template-columns: 10em minmax(0, 1fr) auto; gap: 4px 28px; padding: 18px 4px; color: var(--ink); text-decoration: none; align-items: baseline; }
+  .found a { display: grid; grid-template-columns: 1fr 4fr 1fr; padding: clamp(16px, 1.9vw, 28px) 0; color: var(--ink); text-decoration: none; align-items: baseline; }
   .found a:hover { background: var(--sheet); }
-  .found a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
-  .found .p { font-weight: 700; }
-  .found .t { font-size: 1.05rem; }
-  .found .d { color: var(--muted); font-size: 0.88rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .found-all { margin-top: 26px; }
+  .found a:hover .t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .found .p { font-weight: 650; }
+  .found .t { font-size: clamp(1.2rem, 2.2vw, 2.1rem); font-weight: 750; letter-spacing: -0.025em; line-height: 1.12; padding-right: 24px; }
+  .found .d { color: var(--red); font-weight: 650; text-align: right; white-space: nowrap; }
+  .found-all { margin: 28px 0 0; }
 
-  /* Steps to start */
-  .start { list-style: none; padding: 0; margin: 40px 0 0; counter-reset: s; max-width: 820px; }
-  .start li { counter-increment: s; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 0 14px; margin-bottom: 26px; }
-  .start li::before { content: counter(s); font-weight: 750; font-size: 1.3rem; line-height: 1.3; color: var(--pen); }
-  .start h3 { font-size: 1.02rem; margin: 3px 0 8px; }
-  .start p { color: var(--ink-soft); margin: 0 0 10px; font-size: 0.96rem; }
+  .pair { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 32px; align-items: start; }
+  .seams { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; align-content: space-between; }
+  .part.next { margin-top: clamp(64px, 7vw, 104px); }
+  .seams b { display: block; font-weight: 700; }
+  .seams span { color: var(--ink-soft); font-size: 0.97rem; }
+  .limits { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .limits li { padding-right: 32px; }
+  .limits b { display: block; font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+  .limits span { color: var(--ink-soft); }
 
-  .limits { list-style: none; padding: 0; margin: 32px 0 0; max-width: var(--measure); }
-  .limits li { padding: 16px 0; border-top: 1px solid var(--grid-strong); }
-  .limits li:last-child { border-bottom: 1px solid var(--grid-strong); }
-  .limits b { display: block; font-weight: 650; margin-bottom: 4px; }
-  .limits span { color: var(--ink-soft); font-size: 0.96rem; }
+  /* Night again: the page closes over the field it opened on */
+  .skyline { display: block; width: 100%; height: clamp(120px, 20vw, 320px); margin-top: clamp(48px, 6vw, 90px); }
+  .sky-note { margin: 0; padding: 0 var(--edge); font-size: 0.92rem; color: #c6d1dc; }
+  .dusk { position: relative; margin-top: -1px; padding: 26px 0 0; color: var(--bone); background: var(--night); overflow: hidden; }
+  .dusk.near::after { background-image: url(assets/storm-poster.webp); } /* loaded when it is a screen or two away */
+  .dusk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: max(380px, 39.6vw); background: center bottom / cover; -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+  .dusk > * { position: relative; z-index: 1; }
+  .dusk .part { margin-top: clamp(56px, 7vw, 100px); }
+  .start { list-style: none; padding: 0; margin: clamp(32px, 4vw, 56px) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(24px, 3vw, 48px); counter-reset: s; }
+  .start li { counter-increment: s; min-width: 0; }
+  .start h3 { font-size: clamp(1.15rem, 1.7vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 12px; }
+  .start h3::before { content: counter(s) ". "; color: var(--marker); }
+  .start pre { background: var(--bone); color: var(--ink); font-size: clamp(12px, 0.95vw, 14px); padding: 14px 16px; }
+  .start p { margin: 10px 0 0; color: #c6d1dc; }
+  .dusk code { background: rgb(238 242 236 / .12); }
+  .more { margin: 36px 0 0; }
+  .dusk .button { border-color: var(--bone); color: var(--ink); background: var(--bone); }
+  .dusk .button:hover { background: var(--marker); border-color: var(--marker); }
+  .dusk .footer { margin-top: clamp(300px, 34vw, 620px); border: 0; color: var(--bone); padding-bottom: 28px; background: linear-gradient(transparent, rgb(10 17 28 / .9) 60%); }
+  .dusk .footer a { color: var(--bone); }
 
   @media (max-width: 960px) {
-    .track { grid-template-columns: 1fr 1fr 1fr; row-gap: 32px; }
-    .track li:nth-child(3n)::before { right: auto; width: 14px; }
-    .split, .groups { grid-template-columns: minmax(0, 1fr); }
+    .tell, .show { grid-column: 1 / -1; padding-right: 0; }
+    .show { margin-top: 26px; }
+    .also dl > div { grid-column: span 3; }
   }
-  @media (max-width: 640px) {
+  @media (max-width: 700px) {
+    :root { --edge: 22px; }
     body { font-size: 16px; }
-    .track { grid-template-columns: minmax(0, 1fr); }
-    .track li::before { display: none; }
-    .track li { padding: 0 0 0 34px; }
-    .found a { grid-template-columns: minmax(0, 1fr) auto; }
-    .found .t { grid-column: 1 / -1; grid-row: 2; }
-    .seams li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-    .top nav { gap: 14px; }
+    .top nav { gap: 14px; flex-wrap: nowrap; }
+    .top nav a { font-size: 0.86rem; white-space: nowrap; }
+    .foot { background: linear-gradient(transparent, rgb(10 17 28 / .84) 24%, rgb(10 17 28 / .96)); padding-top: 90px; }
+    .run-row { grid-template-columns: 1fr; row-gap: 10px; }
+    .run-row.head { display: none; } .run h3 span { display: inline; margin-left: 6px; }
+    .run-row.last { padding-top: 6px; } .run-ticks { grid-column: 1; }
+    .run .left::before { content: "Needed: "; font-weight: 450; color: var(--ink-soft); }
+    .preset { grid-template-columns: 1fr; padding: 10px 0; }
+    .preset p { order: -1; padding: 0 0 6px; background: var(--paper); }
+    .preset .lane { width: 100%; }
+    .days { background: none; padding-top: 0; }
+    .days h3 { padding-left: 0; } .legend { padding-left: 0; }
+    .ticks { display: none; }
+    .code-row { grid-template-columns: 1fr auto; } .code-row p { grid-column: 1 / -1; grid-row: 2; }
+    .also dl > div { grid-column: 1 / -1; }
+    .found a { grid-template-columns: 1fr auto; } .found .t { grid-column: 1 / -1; grid-row: 2; }
+    .pair, .limits, .start { grid-template-columns: minmax(0, 1fr); } .limits { gap: 20px; }
   }
 </style>
 </head>
 <body>
+<main>
+<section class="scene" id="scene" aria-labelledby="headline">
+  <div class="stage" id="stage">
+    <canvas id="storm" aria-hidden="true"></canvas>
+
 <header class="wrap top">
   <a class="brand" href="./" aria-label="nsh-chaos home">
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#dde4da"/><path d="M3 16h6l3-10 3 16 3-6h7" fill="none" stroke="#172536" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="22" r="3.2" fill="none" stroke="#c2342b" stroke-width="2"/></svg>
@@ -150,42 +226,56 @@
   </nav>
 </header>
 
-<main>
-<section class="wrap hero">
-  <h1>Sixty seconds of bad network, shrunk to the tap that broke it.</h1>
-  <p class="lede">nsh-chaos runs your <a href="https://nsh.dev">Native Shell</a> app's real code headless, through network faults, lifecycle changes and user actions drawn from a seed. When a seed fails, it checks that it fails again, removes every fault and step that doesn't matter, and saves a replay.</p>
-  <div class="actions">
-    <div class="install">
-      <code id="install-cmd">cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</code>
-      <button type="button" data-copy="install-cmd">Copy</button>
+    <div class="hero" id="hero">
+      <h1 id="headline">Sixty seconds of bad network, shrunk to the tap that broke it.</h1>
     </div>
-    <a class="button" href="docs/">Read the docs</a>
-  </div>
-
-  <figure class="record" aria-labelledby="record-title">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h2 id="record-title">Seed 2 of <code>examples/retry-storm</code> <span>(a real run)</span></h2>
-        <div class="controls">
-          <div class="toggle" role="group" aria-label="Which scenario to show">
-            <button type="button" data-view="full" aria-pressed="true">As drawn, 60 s</button>
-            <button type="button" data-view="min" aria-pressed="false">Minimized, 5.75 s</button>
+    <div class="foot" id="foot">
+      <div class="pitch">
+        <p class="lede">nsh-chaos runs your <a href="https://nsh.dev">Native Shell</a> app's real code headless, through network faults, lifecycle changes and user actions drawn from a seed. When a seed fails, it checks that it fails again, removes every fault and step that doesn't matter, and saves a replay.</p>
+        <div class="actions">
+          <div class="install">
+            <code id="install-cmd">cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</code>
+            <button type="button" data-copy="install-cmd">Copy</button>
           </div>
-          <button type="button" class="again" id="play">Play again</button>
+          <a class="button" href="docs/">Read the docs</a>
         </div>
       </div>
-      <div class="chart-scroll">
-        <svg class="chart" id="chart" viewBox="0 0 1000 300" role="img" aria-labelledby="caption"></svg>
-      </div>
-      <p class="caption" id="caption" aria-live="polite"></p>
-      <div class="legend" aria-hidden="true">
-        <span><i class="sw" style="background:var(--marker)"></i>Fault window</span>
-        <span><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="#f3f6f1" stroke="#2d55c8" stroke-width="2"/></svg>Tap on Refresh</span>
-        <span><svg width="14" height="16"><path d="M3 8V1" stroke="#2d55c8" stroke-width="2.2"/><path d="M10 8v7" stroke="#172536" stroke-width="2.2"/></svg>Request: answered above the line, failed below</span>
-        <span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="#c2342b" stroke-width="2"/></svg>Oracle failed</span>
+      <div class="key">
+      <p>1,000 real runs, 250,588 requests, a needle for each: <b class="blue">answered</b>, <b class="amber">failed</b>, or <b class="red">failing more than 10 times a second</b>. <span class="moving">Tap the field.</span></p>
+      <div class="links"><button type="button" id="pause" class="moving">Pause motion</button><a href="#seed">See what broke one run</a></div>
       </div>
     </div>
-    <figcaption class="replay">
+  </div>
+</section>
+
+<div class="paper">
+<section class="part seed" id="seed" aria-labelledby="seed-title">
+  <div class="lead">
+    <h2 id="seed-title">One failing run, cut down to its cause</h2>
+    <p>This is seed 2, one of the 799 runs that failed. nsh-chaos ran it 38 more times, leaving something out each time, and kept only what the failure needs. That is drawn dark below; the faint parts made no difference.</p>
+  </div>
+  <div class="run">
+    <div class="run-row head"><span></span><span><b>The run that failed</b>60 seconds</span><span><b>What it needs to fail</b>5.75 seconds</span></div>
+    <div class="run-row"><h3>The server <span>3 kinds of trouble</span></h3><div class="track" id="seed-server"></div><p class="left">Errors for 0.8 seconds</p></div>
+    <div class="run-row"><h3>The user <span>7 taps</span></h3><div class="track" id="seed-user"></div><p class="left">1 tap on Refresh</p></div>
+    <div class="run-row"><h3>The app <span>46 requests</span></h3><div class="track" id="seed-app"></div><p class="left">4 failed requests in half a second</p></div>
+    <div class="run-row last"><div class="run-ticks" aria-hidden="true"><span style="left:0">0 s</span><span style="left:33.33%">20 s</span><span style="left:66.67%">40 s</span><span style="left:100%">60 s</span></div></div>
+  </div>
+  <div class="cause">
+    <h3>The line in the app that did it</h3>
+    <code class="line">setTimeout(load, 100);<svg viewBox="0 0 200 116" aria-hidden="true"><path d="M124 8C72 1 15 18 7 56c-6 36 45 54 98 52 52-2 92-20 89-54C191 20 138 3 80 13" fill="none" stroke="#c2342b" stroke-width="7" stroke-linecap="round"/></svg></code>
+    <p>When a request fails, the app asks again 100 ms later, for as long as the server is down. It should wait longer after each failure.</p>
+  </div>
+</section>
+
+<section class="part first" aria-labelledby="replay-title">
+  <div class="six">
+    <div class="tell">
+      <h2 id="replay-title">What you get is a file that fails every time</h2>
+      <p>A failing seed runs twice, to check that it fails the same way. Then it is minimized and saved.</p>
+      <p>The same seed draws the same scenario on your laptop and in CI.</p>
+    </div>
+    <div class="show">
 <pre aria-label="nsh-chaos replay output for the minimized seed"><span class="dim">$</span> nsh-chaos replay .nsh-chaos/report/failures/seed-2.json
 <span class="dim">nsh-chaos replay · seed 2 (minimized) · examples/retry-storm</span>
 
@@ -200,40 +290,88 @@
    5.20s  GET https://api.example.com/feed → 503 [status:503] ×3 until 5.50s
    5.60s  ■ fault #0 upstream-503-storm
    5.60s  GET https://api.example.com/feed → 200 in 75 ms</pre>
-    </figcaption>
-  </figure>
-</section>
-
-<section class="block" aria-labelledby="how">
-  <div class="wrap">
-    <h2 id="how">How a run works</h2>
-    <p class="intro prose">The same seed always draws the same scenario, so a failure on your laptop is the same failure in CI.</p>
-    <ol class="track">
-      <li><h3>Draw a scenario</h3><p>The seed picks faults from the presets you allow, and taps and typing from your actions, each at a time on a virtual clock.</p></li>
-      <li><h3>Run the app</h3><p><code>nsh test</code> opens your app headless. The clock moves 50 ms at a time; your routes or a fault answer every request.</p></li>
-      <li class="fail"><h3>Judge it</h3><p>Oracles read the requests, the screen and the runtime after every step of the clock.</p></li>
-      <li><h3>Run it again</h3><p>A failing seed runs a second time. If the app behaves differently, the report says it is not reproducible.</p></li>
-      <li><h3>Minimize</h3><p>Faults and steps are removed, fault windows narrowed and the run shortened, for as long as it still fails.</p></li>
-      <li><h3>Save the replay</h3><p>The scenario and a full trace are written to a file. <code>nsh-chaos replay</code> prints its timeline.</p></li>
-    </ol>
+    </div>
   </div>
 </section>
 
-<section class="block" aria-labelledby="real">
-  <div class="wrap">
-    <h2 id="real">Your app runs as it is</h2>
-    <div class="split">
-      <div class="prose">
-        <p>There is no model of the app to write and keep in step with the code. nsh-chaos follows TigerBeetle's VOPR and FoundationDB's simulator: <strong>keep the real code, and replace only time, the network and the user.</strong></p>
-        <p>NSH's headless test engine already gives a test that control, so nothing in your app or in NSH changes. You describe a healthy server and what the screen shows while loading, failing and ready; nsh-chaos brings the bad days.</p>
-        <ul class="seams">
-          <li><b>Time</b><span>A manual clock. Timers, frames and animations run in order; a minute of virtual time takes a fraction of a second.</span></li>
-          <li><b>The network</b><span>Every request goes to your routes, or to a fault: a 503, a reset, a hang, a slow or broken body.</span></li>
-          <li><b>The device</b><span>Background and foreground, offline, sleep and wake, a clock that jumps, a window that resizes.</span></li>
-          <li><b>The user</b><span>Taps, typing and scrolling from your list, or found by walking the accessibility tree.</span></li>
-        </ul>
-      </div>
-      <div>
+<section class="part" aria-labelledby="days">
+  <div class="lead">
+    <h2 id="days">That was one kind of bad day. There are 18.</h2>
+    <p>Here is each one as seed 2 draws it, over the same 60 seconds. The one circled is behind the failure above. Nothing new goes wrong in the last 20 seconds, to see whether the app recovers.</p>
+  </div>
+  <div class="days sweep" id="day-chart">
+    <div class="ticks" aria-hidden="true"><span>0 s</span><span>10 s</span><span>20 s</span><span>30 s</span><span>40 s</span><span>60 s</span></div>
+        <h3>The network</h3>
+        <div class="preset" data-preset="flaky-network"><div class="lane" aria-hidden="true"></div><p><code>flaky-network</code> A fifth of requests reset, two fifths take 0.3–3 s.</p></div>
+        <div class="preset seen" data-preset="upstream-503-storm"><div class="lane" aria-hidden="true"></div><p><code>upstream-503-storm</code> 503 on 90% of requests for 10–30 s, then 429 with Retry-After.</p></div>
+        <div class="preset" data-preset="slow-loris"><div class="lane" aria-hidden="true"></div><p><code>slow-loris</code> Half the requests never answer; the rest take 5–20 s.</p></div>
+        <div class="preset" data-preset="outage"><div class="lane" aria-hidden="true"></div><p><code>outage</code> Offline for 5–20 s.</p></div>
+        <div class="preset" data-preset="stream-stall"><div class="lane" aria-hidden="true"></div><p><code>stream-stall</code> Bodies arrive in slow chunks, and half stop halfway.</p></div>
+        <div class="preset" data-preset="corrupt-data"><div class="lane" aria-hidden="true"></div><p><code>corrupt-data</code> 200s with missing fields, empty bodies, cut-off JSON, GraphQL partial errors.</p></div>
+        <div class="preset" data-preset="optional-outage"><div class="lane" aria-hidden="true"></div><p><code>optional-outage</code> Only the services you marked optional fail.</p></div>
+        <h3>The device</h3>
+        <div class="preset" data-preset="lifecycle"><div class="lane" aria-hidden="true"></div><p><code>lifecycle</code> The app goes to the background and comes back.</p></div>
+        <div class="preset" data-preset="sleep-wake"><div class="lane" aria-hidden="true"></div><p><code>sleep-wake</code> The device sleeps, and timers wake up late.</p></div>
+        <div class="preset" data-preset="clock-skew"><div class="lane" aria-hidden="true"></div><p><code>clock-skew</code> The wall clock jumps backward or forward.</p></div>
+        <div class="preset" data-preset="env-churn"><div class="lane" aria-hidden="true"></div><p><code>env-churn</code> The window resizes and rotates; dark and light mode switch.</p></div>
+        <div class="preset" data-preset="image-outage"><div class="lane" aria-hidden="true"></div><p><code>image-outage</code> Remote images fail to load.</p></div>
+        <div class="preset" data-preset="storage-corrupt"><div class="lane" aria-hidden="true"></div><p><code>storage-corrupt</code> Saved data is damaged before the app starts.</p></div>
+        <h3>The user and sockets</h3>
+        <div class="preset" data-preset="route-churn"><div class="lane" aria-hidden="true"></div><p><code>route-churn</code> The user acts four times as often, while requests are in flight.</p></div>
+        <div class="preset" data-preset="a11y-explore"><div class="lane" aria-hidden="true"></div><p><code>a11y-explore</code> Presses, types into and scrolls whatever the accessibility tree offers.</p></div>
+        <div class="preset" data-preset="ws-disconnect-storm"><div class="lane" aria-hidden="true"></div><p><code>ws-disconnect-storm</code> Sockets drop, and most reconnects are refused.</p></div>
+        <div class="preset" data-preset="ws-frame-chaos"><div class="lane" aria-hidden="true"></div><p><code>ws-frame-chaos</code> Frames arrive late, out of order, corrupted or not at all.</p></div>
+        <div class="preset" data-preset="ws-blackhole"><div class="lane" aria-hidden="true"></div><p><code>ws-blackhole</code> A socket goes silent without closing.</p></div>
+    <p class="legend"><span><i class="w"></i>Requests or sockets go wrong</span><span><i class="t"></i>The user acts</span><span><i class="d"></i>Something happens to the device</span></p>
+  </div>
+</section>
+
+<section class="part" aria-labelledby="catches">
+  <div class="lead">
+    <h2 id="catches">What it caught in those 1,000 seeds</h2>
+    <p>That was 16 hours and 40 minutes of bad network, run in 105 seconds on one laptop. Each bar is a seed, and red means it failed the check.</p>
+  </div>
+  <div class="codes sweep">
+      <div class="code-row"><h3><code>retry-backoff</code></h3><p>Retries less than 200 ms apart, or waits that don't grow, while an endpoint keeps failing.</p><b>723 seeds</b><canvas data-check="retry-backoff" role="img" aria-label="723 of 1,000 seeds failed retry-backoff"></canvas></div>
+      <div class="code-row"><h3><code>endpoint-rate</code></h3><p>More than 10 requests to one endpoint in any second.</p><b>548 seeds</b><canvas data-check="endpoint-rate" role="img" aria-label="548 of 1,000 seeds failed endpoint-rate"></canvas></div>
+      <div class="code-row"><h3><code>max-inflight</code></h3><p>More than 8 requests waiting at once: nothing cancelled, nothing shared.</p><b>405 seeds</b><canvas data-check="max-inflight" role="img" aria-label="405 of 1,000 seeds failed max-inflight"></canvas></div>
+      <div class="code-row"><h3><code>total-rate</code></h3><p>More than 30 requests in all in any second.</p><b>298 seeds</b><canvas data-check="total-rate" role="img" aria-label="298 of 1,000 seeds failed total-rate"></canvas></div>
+      <div class="code-row"><h3><code>loading-timeout</code></h3><p>A spinner up for more than 15 s: a request with no timeout.</p><b>187 seeds</b><canvas data-check="loading-timeout" role="img" aria-label="187 of 1,000 seeds failed loading-timeout"></canvas></div>
+  </div>
+  <div class="also">
+    <h3>It also watches for</h3>
+    <dl class="six">
+      <div><dt><code>blank-screen</code></dt><dd>No text on screen for more than 5 s.</dd></div>
+      <div><dt><code>recovery</code></dt><dd>The app isn't back within 10 s of the faults stopping.</dd></div>
+      <div><dt><code>dependency-isolation</code></dt><dd>An optional service failing puts the main screen into its error state.</dd></div>
+      <div><dt><code>app-crash</code>, <code>unhandled-rejection</code></dt><dd>An uncaught exception, or a promise rejection nobody handled.</dd></div>
+      <div><dt><code>event-loop-stall</code></dt><dd>JavaScript blocks the event loop for more than 2 s.</dd></div>
+      <div><dt><code>render-storm</code>, <code>layout-thrash</code></dt><dd>More than 120 commits, or 2,000 repeated layouts, in a second.</dd></div>
+      <div><dt><code>ws-reconnect-storm</code>, <code>ws-reconnect-backoff</code></dt><dd>A WebSocket reconnects more than 5 times a second, or without waiting longer each time.</dd></div>
+      <div><dt><code>telemetry-blindspot</code> and four more</dt><dd>Failures your telemetry never reports, exports that flood, error spans with no context.</dd></div>
+      <div><dt><code>invariant:&lt;name&gt;</code></dt><dd>Anything you can check from the screen and the request log, written as a function.</dd></div>
+    </dl>
+    <p class="note">These hold for any networked app. Limits are settings, and any check can be turned off. A check that needs to know what the screen shows reports "not evaluated" when you haven't said, instead of passing.</p>
+  </div>
+</section>
+
+<section class="part" id="found" aria-labelledby="found-title">
+  <div class="lead">
+    <h2 id="found-title">Bugs it found in real apps</h2>
+    <p id="found-summary">Each one went to an open-source NSH app as a pull request with the fix. Most needed no outage at all: slow answers, a quick second action, a device waking up, or one failed or damaged answer were enough.</p>
+  </div>
+  <ul class="found" id="found-latest"></ul>
+  <p class="found-all"><a class="button" href="found/" id="found-link">See every bug it found</a></p>
+</section>
+
+<section class="part" aria-labelledby="real">
+  <div class="six">
+    <div class="tell">
+      <h2 id="real">Your app runs as it is</h2>
+      <p>There is no model of the app to write. nsh-chaos follows TigerBeetle's VOPR and FoundationDB's simulator: <strong>keep the real code, and replace only time, the network, the device and the user.</strong></p>
+      <p>You describe a healthy server and what the screen shows while loading, failing and ready.</p>
+    </div>
+    <div class="show pair">
 <pre aria-label="A minimal nsh-chaos.toml"><span class="c"># nsh-chaos.toml</span>
 entry = <span class="s">"App.tsx"</span>
 seeds = 100
@@ -251,107 +389,24 @@ ready = <span class="s">"id:feed"</span>
 <span class="c"># What a user does meanwhile.</span>
 [[actions]]
 press = <span class="s">"Refresh"</span></pre>
-      </div>
+      <ul class="seams">
+          <li><b>Time</b><span>A manual clock. Timers, frames and animations run in order; a minute of virtual time takes a fraction of a second.</span></li>
+          <li><b>The network</b><span>Every request goes to your routes, or to a fault: a 503, a reset, a hang, a slow or broken body.</span></li>
+          <li><b>The device</b><span>Background and foreground, offline, sleep and wake, a clock that jumps, a window that resizes.</span></li>
+          <li><b>The user</b><span>Taps, typing and scrolling from your list, or found by walking the accessibility tree.</span></li>
+        </ul>
     </div>
   </div>
 </section>
 
-<section class="block" aria-labelledby="catches">
-  <div class="wrap">
-    <h2 id="catches">What it catches</h2>
-    <p class="intro prose">Every check is generic: it holds for any networked app, with no knowledge of yours. Limits are settings, and any check can be turned off.</p>
-    <div class="groups">
-      <div class="group">
-        <h3>Requests</h3>
-        <dl>
-          <dt><code>endpoint-rate</code>, <code>total-rate</code></dt><dd>More than 10 requests to one endpoint, or 30 in all, in any second: retry storms, polling gone wrong, fetching on every render.</dd>
-          <dt><code>retry-backoff</code></dt><dd>While an endpoint keeps failing, the app retries less than 200 ms apart, or its waits don't grow.</dd>
-          <dt><code>max-inflight</code></dt><dd>More than 8 requests waiting at once: nothing cancelled, nothing shared.</dd>
-        </dl>
-      </div>
-      <div class="group">
-        <h3>The screen</h3>
-        <dl>
-          <dt><code>loading-timeout</code></dt><dd>A spinner stays up more than 15 s: a request with no timeout.</dd>
-          <dt><code>blank-screen</code></dt><dd>No text on screen for more than 5 s.</dd>
-          <dt><code>recovery</code></dt><dd>The app isn't back within 10 s of the faults stopping.</dd>
-          <dt><code>dependency-isolation</code></dt><dd>An optional service failing (recommendations, ads, telemetry) puts the main screen into its error state.</dd>
-        </dl>
-      </div>
-      <div class="group">
-        <h3>The runtime</h3>
-        <dl>
-          <dt><code>app-crash</code>, <code>unhandled-rejection</code></dt><dd>An uncaught exception or a promise rejection nobody handled.</dd>
-          <dt><code>event-loop-stall</code></dt><dd>JavaScript blocks the event loop for more than 2 s.</dd>
-          <dt><code>render-storm</code>, <code>layout-thrash</code></dt><dd>More than 120 commits, or 2,000 repeated layouts, in a second: a state update that triggers itself.</dd>
-        </dl>
-      </div>
-      <div class="group">
-        <h3>Sockets, telemetry and your own rules</h3>
-        <dl>
-          <dt><code>ws-reconnect-storm</code>, <code>ws-reconnect-backoff</code></dt><dd>A WebSocket reconnects more than 5 times a second, or without waiting longer each time.</dd>
-          <dt><code>telemetry-blindspot</code> and four more</dt><dd>Failures your telemetry never reports, exports that flood, error spans with no context.</dd>
-          <dt><code>invariant:&lt;name&gt;</code></dt><dd>Anything you can check from the screen and the request log, written as a function.</dd>
-        </dl>
-      </div>
+<section class="part next" aria-labelledby="own">
+  <div class="six">
+    <div class="tell">
+      <h2 id="own">Checks only your app knows</h2>
+      <p>An invariant gets the app, the time and the request log after every step of the clock, and returns a message when something is wrong.</p>
+      <p>This one, from <code>examples/stale-search</code>, catches a search box that shows results for an older query. It fails on <strong>every seed, on a healthy network</strong>. Minimized, it is a single step: typing one phrase.</p>
     </div>
-    <p class="note">A check that needs to know what the screen shows (loading, error, ready) reports "not evaluated" when you haven't said, instead of passing. Requests made right after a tap don't count as retries: the user asked for them.</p>
-  </div>
-</section>
-
-<section class="block" aria-labelledby="days">
-  <div class="wrap">
-    <h2 id="days">The bad days it stages</h2>
-    <p class="intro prose">A scenario draws a few of these presets. The last 20 s of every scenario are calm, to see whether the app recovers.</p>
-    <div class="presets">
-      <h3>The network</h3>
-      <div class="preset"><code>flaky-network</code><p>A fifth of requests reset, two fifths take 0.3–3 s.</p></div>
-      <div class="preset"><code>upstream-503-storm</code><p>503 on 90% of requests for 10–30 s, then 429 with Retry-After.</p></div>
-      <div class="preset"><code>slow-loris</code><p>Half the requests never answer; the rest take 5–20 s.</p></div>
-      <div class="preset"><code>outage</code><p>Offline for 5–20 s.</p></div>
-      <div class="preset"><code>stream-stall</code><p>Bodies arrive in slow chunks, and half stop halfway.</p></div>
-      <div class="preset"><code>corrupt-data</code><p>200s with missing fields, empty bodies, cut-off JSON, GraphQL partial errors.</p></div>
-      <div class="preset"><code>optional-outage</code><p>Only the services you marked optional fail.</p></div>
-      <h3>The device</h3>
-      <div class="preset"><code>lifecycle</code><p>The app goes to the background and comes back.</p></div>
-      <div class="preset"><code>sleep-wake</code><p>The device sleeps, and timers wake up late.</p></div>
-      <div class="preset"><code>clock-skew</code><p>The wall clock jumps backward or forward.</p></div>
-      <div class="preset"><code>env-churn</code><p>The window resizes and rotates; dark and light mode switch.</p></div>
-      <div class="preset"><code>image-outage</code><p>Remote images fail to load.</p></div>
-      <div class="preset"><code>storage-corrupt</code><p>Saved data is damaged before the app starts.</p></div>
-      <h3>The user and sockets</h3>
-      <div class="preset"><code>route-churn</code><p>The user acts four times as often, while requests are in flight.</p></div>
-      <div class="preset"><code>a11y-explore</code><p>Presses, types into and scrolls whatever the accessibility tree offers.</p></div>
-      <div class="preset"><code>ws-disconnect-storm</code><p>Sockets drop, and most reconnects are refused.</p></div>
-      <div class="preset"><code>ws-frame-chaos</code><p>Frames arrive late, out of order, corrupted or not at all.</p></div>
-      <div class="preset"><code>ws-blackhole</code><p>A socket goes silent without closing.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="found" aria-labelledby="found-title">
-  <div class="wrap">
-    <h2 id="found-title">Bugs it found in real apps</h2>
-    <p class="intro prose" id="found-summary">Found by running nsh-chaos on open-source NSH apps, and sent to each project as a pull request with the fix. Most needed no outage at all: slow answers, a quick second action, a device waking up or one damaged answer were enough.</p>
-    <ul class="found" id="found-latest"></ul>
-    <p class="found-all"><a class="button" href="found/" id="found-link">See every bug it found</a></p>
-  </div>
-</section>
-
-<section class="block" aria-labelledby="own">
-  <div class="wrap">
-    <h2 id="own">Checks only your app knows</h2>
-    <div class="split">
-      <div class="prose">
-        <p>What a configuration file can't say goes in a script: routes that answer from the request, custom actions, and invariants. An invariant gets the app, the time and the request log after every step of the clock, and returns a message when something is wrong.</p>
-        <p>This one, from <code>examples/stale-search</code>, catches the search box that shows results for an older query. It fails on <strong>every seed, on a healthy network</strong>: ordinary 20–150 ms latency is enough to answer <code>?q=r</code> after <code>?q=rus</code>. Minimized, it is a single step: typing one phrase.</p>
-<pre aria-label="Run output for stale-search"><span class="dim">$</span> nsh-chaos run examples/stale-search -n 10
-<span class="bad">  FAILED  0 passed · 10 failed</span>
-  invariant:results-match-query  10 seeds
-    e.g. seed 1: the box says "rus" but the results are for "r"
-  minimized (11 runs, 1.00s): 0.00s type "nsh chaos" into id:search</pre>
-      </div>
-      <div>
+    <div class="show">
 <pre aria-label="An invariant in chaos.ts"><span class="c">// chaos.ts, named by script = "chaos.ts"</span>
 <span class="k">import type</span> { ChaosConfig } <span class="k">from</span> <span class="s">"nsh-chaos"</span>;
 
@@ -369,22 +424,24 @@ press = <span class="s">"Refresh"</span></pre>
     },
   }],
 } <span class="k">satisfies</span> Partial&lt;ChaosConfig&gt;;</pre>
-      </div>
+<pre aria-label="Run output for stale-search"><span class="dim">$</span> nsh-chaos run examples/stale-search -n 10
+<span class="bad">  FAILED  0 passed · 10 failed</span>
+  invariant:results-match-query  10 seeds
+    e.g. seed 1: the box says "rus" but the results are for "r"
+  minimized (11 runs, 1.00s): 0.00s type "nsh chaos" into id:search</pre>
     </div>
   </div>
 </section>
 
-<section class="block" aria-labelledby="blackbox-title">
-  <div class="wrap">
-    <h2 id="blackbox-title">Only have the build?</h2>
-    <div class="split">
-      <div class="prose">
-        <p><code>nsh-chaos blackbox</code> takes a <code>.app</code>, a <code>.dmg</code> or an executable and runs it as it ships, behind a proxy that resets, refuses, delays, stalls, throttles and cuts its connections. The seed draws the faults.</p>
-        <p>It fails an app that floods a host with connections, reconnects without backing off, panics, exits or spins the CPU. The app's local data is saved first and put back before every seed and after the run.</p>
-        <p><strong>It sees less than a run from source.</strong> HTTPS stays encrypted, so it judges connections, not requests. It runs in real time, doesn't look at the screen, and can't minimize a failure.</p>
-        <p><a class="button" href="docs/#blackbox">Read about black-box runs</a></p>
-      </div>
-      <div>
+<section class="part next" aria-labelledby="blackbox-title">
+  <div class="six">
+    <div class="tell">
+      <h2 id="blackbox-title">Only have the build?</h2>
+      <p><code>nsh-chaos blackbox</code> runs a <code>.app</code>, a <code>.dmg</code> or an executable as it ships, behind a proxy that resets, refuses, delays, stalls, throttles and cuts its connections. Local data is saved first and put back before every seed and after the run.</p>
+      <p><strong>It sees less than a run from source.</strong> HTTPS stays encrypted, so it judges connections, not requests. It runs in real time and can't minimize a failure.</p>
+      <p><a class="button" href="docs/#blackbox">Read about black-box runs</a></p>
+    </div>
+    <div class="show">
 <pre aria-label="Black-box commands"><span class="c"># Quit the app first. Five seeds, 60 s each.</span>
 nsh-chaos blackbox ~/Downloads/MyApp.dmg
 
@@ -395,40 +452,34 @@ nsh-chaos blackbox MyApp.app \
 
 <span class="c"># Run one seed's faults again.</span>
 nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
-      </div>
     </div>
   </div>
 </section>
 
-<section class="block" aria-labelledby="start-title">
-  <div class="wrap">
-    <h2 id="start-title">Run it on your app</h2>
-    <ol class="start">
-      <li><div><h3>Install the command</h3><p>It is a Rust program that carries the TypeScript library inside, so your app needs no new dependency. It needs NSH 0.10 on your PATH.</p>
-<pre>cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</pre></div></li>
-      <li><div><h3>Describe a healthy server</h3><p>In your app's folder, write a starter configuration, then fill in its routes and the <code>testID</code>s of your loading, error and ready views.</p>
-<pre>nsh-chaos init</pre></div></li>
-      <li><div><h3>Run 100 seeds</h3><p>One <code>nsh test</code> process per core. Failures are minimized and saved in <code>.nsh-chaos/report/</code>.</p>
-<pre>nsh-chaos run</pre></div></li>
-      <li><div><h3>Replay a failure</h3><p>Prints the minimized scenario as a timeline. Add <code>--target macos</code> to watch it on a real window.</p>
-<pre>nsh-chaos replay .nsh-chaos/report/failures/seed-17.json</pre></div></li>
-    </ol>
-    <p class="note">In CI, <code>--junit</code> and <code>--sarif</code> write reports, and <code>--baseline</code> warns when requests, rates or loading times get worse even though no check fails. You can also call <code>chaos()</code> from your own <code>nsh test</code> files. <a href="docs/">All of it is in the docs.</a></p>
-  </div>
+<section class="part next" aria-labelledby="limits-title">
+  <div class="lead small"><h2 id="limits-title">What it can't see</h2></div>
+  <ul class="limits">
+    <li><b>Your app's own randomness</b><span><code>Math.random()</code> in the app is real. If a failing seed behaves differently on its second run, the report says it isn't reproducible.</span></li>
+    <li><b>One clock step, sometimes</b><span>Under load, NSH can record a request in the next 50 ms step, so the checks allow one step of slack.</span></li>
+    <li><b>A real device</b><span>The engine, layout and JavaScript are real; the device's network stack, GPU and memory pressure are not. <code>blank-screen</code> sees text, not pixels.</span></li>
+  </ul>
 </section>
-
-<section class="block" aria-labelledby="limits-title">
-  <div class="wrap">
-    <h2 id="limits-title">What it can't see</h2>
-    <ul class="limits">
-      <li><b>Your app's own randomness</b><span><code>Math.random()</code> in the app is real. If a failing seed behaves differently on its second run, the report says it isn't reproducible. Draw retry jitter from a source you can seed to make those replay exactly.</span></li>
-      <li><b>One clock step, sometimes</b><span>Under load, NSH can record a request in the next 50 ms step. The app's behavior is the same on every run, so the checks allow one step of slack.</span></li>
-      <li><b>A real device</b><span>The engine, layout and JavaScript are real; the device's network stack, GPU and memory pressure are not. <code>blank-screen</code> sees text, not pixels.</span></li>
-    </ul>
-  </div>
-</section>
+</div>
 </main>
 
+<canvas class="skyline" id="skyline" aria-hidden="true"></canvas>
+<div class="dusk" id="dusk">
+<p class="sky-note">Each needle above is one of the 1,000 seeds. The taller it is, the more requests it made.</p>
+<section class="part" aria-labelledby="start-title">
+  <div class="lead"><h2 id="start-title">Run it on your app</h2></div>
+  <ol class="start">
+    <li><h3>Install the command</h3><pre>cargo install --git https://github.com/JetSquirrel/nsh-chaos nsh-chaos</pre><p>Your app needs no new dependency. It needs NSH 0.10 on your PATH.</p></li>
+    <li><h3>Describe a healthy server</h3><pre>nsh-chaos init</pre><p>Then fill in its routes and the <code>testID</code>s of your loading, error and ready views.</p></li>
+    <li><h3>Run 100 seeds</h3><pre>nsh-chaos run</pre><p>One <code>nsh test</code> process per core. Failures are minimized and saved. In CI, <code>--junit</code> and <code>--sarif</code> write reports.</p></li>
+    <li><h3>Replay a failure</h3><pre>nsh-chaos replay .nsh-chaos/report/failures/seed-17.json</pre><p>Add <code>--target macos</code> to watch it on a real window.</p></li>
+  </ol>
+  <p class="more"><a class="button" href="docs/">Read the docs</a></p>
+</section>
 <footer class="wrap footer">
   <span>nsh-chaos is open source under Apache-2.0.</span>
   <a href="https://github.com/JetSquirrel/nsh-chaos">Source on GitHub</a>
@@ -436,166 +487,10 @@ nsh-chaos blackbox MyApp.app --seed 3 -n 1</pre>
   <a href="https://github.com/JetSquirrel/nsh-chaos/blob/main/docs/DESIGN.md">Design notes</a>
   <a href="https://nsh.dev">Native Shell</a>
 </footer>
+</div>
 
 <script>
-// Seed 2 of examples/retry-storm, from a real run (report failures/seed-2.json and traces/seed-2*.jsonl).
-// Requests are [time ms, status or "e"rror/"h"ang].
-const FULL = {
-  duration: 60000,
-  faultEnd: 40000,
-  bands: [
-    { key: "loris", row: 0, start: 0, end: 20573, label: "slow-loris: requests hang or take 5–20 s" },
-    { key: "storm", row: 1, start: 2210, end: 25841, label: "upstream-503-storm: 503 on 90% of requests" },
-    { key: "throttle", row: 1, start: 25841, end: 32453, label: "429, Retry-After 4 s" },
-  ],
-  taps: [2550, 4959, 5429, 10636, 15267, 30500, 37739],
-  requests: [[0,"200"],[2550,"503"],[5000,"503"],[5450,"503"],[10650,"503"],[11550,"503"],[15300,"503"],[17700,"503"],[18750,"503"],[23250,"503"],[23400,"503"],[23550,"503"],[23800,"503"],[24100,"503"],[24300,"503"],[24550,"503"],[24850,"503"],[25050,"200"],[28800,"429"],[28950,"429"],[29100,"429"],[29200,"429"],[29350,"429"],[29500,"429"],[29650,"429"],[29750,"429"],[29900,"429"],[30050,"200"],[30500,"429"],[30600,"429"],[30700,"429"],[30850,"429"],[31000,"429"],[31150,"429"],[31300,"429"],[31450,"200"],[31700,"429"],[31850,"429"],[32000,"429"],[32100,"429"],[32250,"429"],[32400,"429"],[32500,"200"],[33850,"200"],[37100,"200"],[37750,"200"]],
-  violations: [{ t: 2550, name: "retry-backoff" }, { t: 15050, name: "loading-timeout" }],
-  caption: "<strong>As the seed drew it:</strong> two presets, four fault windows, seven taps on Refresh and 46 requests in 60 s. Two checks failed: <code>retry-backoff</code> at 2.55 s and <code>loading-timeout</code> at 15.05 s.",
-};
-const MIN = {
-  duration: 5750,
-  faultEnd: 5750,
-  bands: [{ key: "storm", row: 1, start: 4800, end: 5600, label: "503 on every request" }],
-  taps: [4959],
-  requests: [[0,"200"],[5000,"503"],[5200,"503"],[5350,"503"],[5500,"503"],[5600,"200"]],
-  violations: [{ t: 5000, name: "retry-backoff" }],
-  caption: "<strong>Minimized, after 38 more runs:</strong> one 0.8 s window of 503s and one tap. It still fails <code>retry-backoff</code>: the app retried 4 times, 95 ms apart. The bug is in one line: <code>setTimeout(load, 100)</code>.",
-};
-
-const svg = document.getElementById("chart");
-const caption = document.getElementById("caption");
-const X0 = 104, X1 = 984, W = X1 - X0;
-const Y = { band: [22, 54], bandH: 24, tap: 112, base: 178, up: 148, down: 206, vio: 250, axis: 286 };
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const C = { ink: "#172536", soft: "#3d4c5f", muted: "#56657a", pen: "#2d55c8", marker: "#f2c94c", red: "#c2342b", grid: "#cbd5cc", gridStrong: "#b3c1b6", sheet: "#f3f6f1" };
-
-const lerp = (a, b, k) => a + (b - a) * k;
-const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-const fmt = (ms) => (ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, "") + " s";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-
-/** Draws the chart for a time span of `domain` ms. `morph` 0 is the full seed, 1 the minimized one; `sweep` how much of the sheet the pen has drawn. */
-function draw(morph, sweep = 1) {
-  const domain = lerp(FULL.duration, MIN.duration, ease(morph));
-  const x = (t) => X0 + (t / domain) * W;
-  const fullA = Math.max(0, 1 - morph * 2.2), minA = Math.max(0, (morph - 0.55) / 0.45);
-  const out = [];
-  out.push(`<defs><clipPath id="plot"><rect x="${X0}" y="0" width="${Math.max(0, W * sweep)}" height="300"/></clipPath><clipPath id="area"><rect x="${X0}" y="0" width="${W}" height="300"/></clipPath></defs>`);
-
-  // Grid: a line a second, darker every 10 (or every second once zoomed in).
-  const minor = domain > 20000 ? 1000 : 250, major = domain > 20000 ? 10000 : 1000;
-  const grid = [];
-  for (let t = 0; t <= domain + 1; t += minor) {
-    const strong = Math.abs(t / major - Math.round(t / major)) < 1e-6;
-    grid.push(`<line x1="${x(t)}" x2="${x(t)}" y1="12" y2="${Y.vio - 18}" stroke="${strong ? C.gridStrong : C.grid}" stroke-width="${strong ? 1.2 : 0.7}"/>`);
-  }
-  out.push(`<g clip-path="url(#area)">${grid.join("")}</g>`);
-  out.push(`<line x1="${X0}" x2="${X1}" y1="${Y.base}" y2="${Y.base}" stroke="${C.ink}" stroke-width="1.4"/>`);
-
-  // Row labels
-  out.push(`<g font-size="12.5" fill="${C.muted}" font-weight="600"><text x="0" y="${Y.band[0] + 16}">Faults</text><text x="0" y="${Y.tap + 4}">Taps</text><text x="0" y="${Y.base + 4}">Requests</text></g>`);
-
-  const plot = [];
-  // After the faults: the calm stretch where the app should recover.
-  if (fullA > 0) plot.push(`<g opacity="${fullA}"><rect x="${x(FULL.faultEnd)}" y="12" width="${x(FULL.duration) - x(FULL.faultEnd)}" height="${Y.vio - 30}" fill="${C.sheet}" opacity=".75"/><text x="${x(FULL.faultEnd) + 8}" y="${Y.tap + 4}" font-size="12.5" fill="${C.muted}">No faults after 40 s: time to recover</text></g>`);
-
-  // Fault windows, drawn like a highlighter
-  const band = (b, a, start = b.start, end = b.end, label = b.label) => {
-    const x1 = x(start), x2 = x(end), y = Y.band[b.row];
-    const need = label.length * 6.9 + 14;
-    // Inside the band if it fits, else after it, else before it.
-    const [lx, anchor] = need < x2 - x1 ? [x1 + 8, "start"] : x2 + need < X1 ? [x2 + 8, "start"] : [x1 - 8, "end"];
-    return `<g opacity="${a}"><rect x="${x1}" y="${y}" width="${Math.max(2, x2 - x1)}" height="${Y.bandH}" rx="3" fill="${C.marker}" opacity=".78"/>` +
-      `<text x="${lx}" y="${y + 16.5}" text-anchor="${anchor}" font-size="12.5" fill="${C.ink}" font-weight="550">${esc(label)}</text></g>`;
-  };
-  for (const b of FULL.bands) if (b.key !== "storm" && fullA > 0) plot.push(band(b, fullA));
-  // The 503 storm is kept: it narrows from 2.21–25.84 s to 4.80–5.60 s.
-  const k = ease(morph), s0 = FULL.bands[1], s1 = MIN.bands[0];
-  plot.push(band(s0, 1, lerp(s0.start, s1.start, k), lerp(s0.end, s1.end, k), morph < 0.6 ? s0.label : s1.label));
-
-  // Taps: the one at 4.96 s is kept.
-  for (const t of FULL.taps) {
-    const a = t === MIN.taps[0] ? 1 : fullA;
-    if (a > 0) plot.push(`<g opacity="${a}"><line x1="${x(t)}" x2="${x(t)}" y1="${Y.tap + 6}" y2="${Y.base}" stroke="${C.pen}" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${x(t)}" cy="${Y.tap}" r="6" fill="${C.sheet}" stroke="${C.pen}" stroke-width="2.2"/></g>`);
-  }
-
-  // Requests: answered above the line, failed below.
-  const reqs = (list, a) => a <= 0 ? "" : `<g opacity="${a}">` + list.map(([t, s]) => {
-    const ok = s === "200";
-    return `<line x1="${x(t)}" x2="${x(t)}" y1="${Y.base}" y2="${ok ? Y.up : Y.down}" stroke="${ok ? C.pen : C.ink}" stroke-width="2.4" stroke-linecap="round"/>`;
-  }).join("") + `</g>`;
-  plot.push(reqs(FULL.requests, fullA), reqs(MIN.requests, minA));
-
-  // Violations, circled in red pen
-  const vio = (list, a) => a <= 0 ? "" : `<g opacity="${a}">` + list.map((v) =>
-    `<circle cx="${x(v.t)}" cy="${Y.base}" r="15" fill="none" stroke="${C.red}" stroke-width="2.6"/>` +
-    `<line x1="${x(v.t)}" x2="${x(v.t)}" y1="${Y.base + 15}" y2="${Y.vio - 14}" stroke="${C.red}" stroke-width="1.6"/>` +
-    `<text x="${x(v.t)}" y="${Y.vio}" font-size="13" fill="${C.red}" font-weight="650" text-anchor="${x(v.t) > X1 - 150 ? "end" : "start"}" dx="${x(v.t) > X1 - 150 ? 0 : -6}">✗ ${v.name} at ${fmt(v.t)}</text>`).join("") + `</g>`;
-  plot.push(vio(FULL.violations, fullA), vio(MIN.violations, minA));
-
-  out.push(`<g clip-path="url(#plot)"><g clip-path="url(#area)">${plot.join("")}</g></g>`);
-
-  // The pen, while it draws
-  if (sweep < 1) out.push(`<line x1="${X0 + W * sweep}" x2="${X0 + W * sweep}" y1="10" y2="${Y.vio - 14}" stroke="${C.red}" stroke-width="1.5"/>`);
-
-  // Axis
-  const step = domain > 20000 ? 10000 : 1000, ax = [];
-  for (let t = 0; t <= domain + 1; t += step) ax.push(`<text x="${x(t)}" y="${Y.axis}" text-anchor="middle">${t / 1000} s</text>`);
-  if (morph > 0.95) ax.push(`<text x="${X1}" y="${Y.axis}" text-anchor="end" font-weight="650" fill="${C.ink}">5.75 s</text>`);
-  out.push(`<g font-size="12.5" fill="${C.muted}" style="font-variant-numeric: tabular-nums">${ax.join("")}</g>`);
-  svg.innerHTML = out.join("");
-}
-
-const buttons = document.querySelectorAll("[data-view]");
-let current = "full", anim = 0;
-function show(view) {
-  current = view;
-  buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-  caption.innerHTML = view === "full" ? FULL.caption : MIN.caption;
-}
-/** Animates morph from `from` to `to` over `ms`, then calls `done`. */
-function tween(from, to, ms, done) {
-  const id = ++anim, t0 = performance.now();
-  const frame = (now) => {
-    if (id !== anim) return;
-    const k = Math.min(1, (now - t0) / ms);
-    draw(lerp(from, to, k));
-    if (k < 1) requestAnimationFrame(frame); else done?.();
-  };
-  requestAnimationFrame(frame);
-}
-/** The one sequence: the pen draws the seed as drawn, then the run shrinks to its minimized form. */
-function play() {
-  if (reduce) { show("min"); draw(1); return; }
-  const id = ++anim, t0 = performance.now(), DRAW = 2600, HOLD = 1500;
-  show("full");
-  const frame = (now) => {
-    if (id !== anim) return;
-    const el = now - t0;
-    if (el < DRAW) { draw(0, ease(el / DRAW)); requestAnimationFrame(frame); return; }
-    draw(0, 1);
-    if (el < DRAW + HOLD) { requestAnimationFrame(frame); return; }
-    show("min");
-    tween(0, 1, 1500);
-  };
-  requestAnimationFrame(frame);
-}
-buttons.forEach((b) => b.addEventListener("click", () => {
-  const view = b.dataset.view;
-  if (view === current && !anim) return;
-  show(view);
-  if (reduce) { draw(view === "min" ? 1 : 0); return; }
-  tween(view === "min" ? 0 : 1, view === "min" ? 1 : 0, 1100);
-}));
-document.getElementById("play").addEventListener("click", play);
-
-// Start when the sheet is in view, so the pen is seen drawing.
-draw(reduce ? 1 : 0, reduce ? 1 : 0);
-show(reduce ? "min" : "full");
-new IntersectionObserver((entries, obs) => {
-  if (entries.some((e) => e.isIntersecting)) { obs.disconnect(); play(); }
-}, { threshold: 0.35 }).observe(svg);
 
 // The latest pull requests from bugs found, from the same data as found/.
 fetch("found/findings.json").then((r) => r.json()).then(({ prs }) => {
@@ -613,5 +508,7 @@ document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("clic
   setTimeout(() => (b.textContent = "Copy"), 1800);
 }));
 </script>
+<script type="module" src="assets/storm.js"></script>
+<script type="module" src="assets/sheet.js"></script>
 </body>
 </html>
