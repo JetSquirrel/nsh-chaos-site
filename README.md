@@ -2,7 +2,10 @@
 
 The website for [nsh-chaos](https://github.com/JetSquirrel/nsh-chaos): static HTML and CSS, no build step.
 
-- `index.html`: the home page. Its chart is seed 2 of `examples/retry-storm`, from a real run.
+- `index.html`: the home page. It opens on 1,000 real seeds of `examples/retry-storm`, then shows one of them, seed 2, cut down to its cause.
+- `assets/storm.js`: draws the opening in WebGL2, with no libraries. It moves by itself. With reduced motion it is one still frame; without WebGL2, a still picture.
+- `assets/sheet.js`: draws the charts below it, from `assets/sheet.json`.
+- `assets/storm.bin`, `assets/storm-poster.webp`: its data and its still picture. See [The opening's data](#the-openings-data).
 - `docs/index.html`: the docs.
 - `found/index.html`: the pull requests with bugs nsh-chaos found, rendered from `found/findings.json`. The home page shows the latest four.
 - `assets/site.css`: shared styles.
@@ -24,5 +27,12 @@ Add a pull request to `prs` in `found/findings.json`, with one entry in its `fix
 | `fixes[].kind` | One of the keys of `kinds` at the top of the file. Add a kind there if none fits. |
 | `fixes[].title` | What went wrong, in a sentence a user would understand. |
 | `fixes[].detail` | The cause and the fix, in two or three sentences. |
-| `fixes[].found` | The checks and presets that caught it, such as `corrupt-data` or `max-inflight`. |
+| `fixes[].found` | The checks and presets that caught it, such as `corrupt-data` or `max-inflight`. `trace` if it came from reading the trace of a failing run; then say so in `detail`. |
 | `fixes[].numbers` | Optional: numbers for this bug alone. |
+
+## The opening's data
+
+Everything in the opening comes from `nsh-chaos run examples/retry-storm -n 1000` with nsh-chaos 0.2.0 and NSH 0.10.0: 250,588 requests, 201 seeds passed, 799 failed, in 105 s on a MacBook Pro (M5). These numbers are also written in the page's text, so change them there if the data changes.
+
+- `storm.bin` is gzip. Unpacked, it holds little-endian 16-bit numbers: version, seeds, episodes, 0; then requests per seed; then per seed `episodes * 2 + passed`; then each episode's start and end in 50 ms steps. After them comes one byte per request for its outcome (0 answered, 1 a 5xx, 2 a 429, 3 a connection error, 4 never answered), and the requests' times as steps since the one before in the same seed, 255 meaning "255 and more follows".
+- `sheet.json` holds `presets`: what each preset does when seed 2 draws it, in ms (`windows` of faults, the user's `taps`, and `device` events as start and end); `checks`: a bit per seed, first seed first, in hex, set if it failed; `requests`: how many each seed made; `seed2`: the faults, taps and requests of seed 2 in ms, and `needed`, the window of 503s left after its 38 minimizing runs.
